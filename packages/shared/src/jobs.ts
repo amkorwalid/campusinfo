@@ -5,6 +5,8 @@ export const FILES = {
   EMAILS: 'emails',
   /** Tâches récurrentes (expiration des documents…), déclenchées par le worker lui-même. */
   PLANIFIEES: 'planifiees',
+  /** Reçus PDF des paiements : générés par le worker, déposés dans le stockage, envoyés par email. */
+  RECUS: 'recus',
 } as const;
 
 export const TACHES_PLANIFIEES = {
@@ -15,6 +17,11 @@ export interface JobEmail {
   destinataire: string;
   sujet: string;
   texte: string;
+}
+
+/** Reçu d'un paiement à générer. Seul l'identifiant voyage dans la file : le worker lit le reste en base. */
+export interface JobRecu {
+  paiementId: string;
 }
 
 /** Options BullMQ communes : nouvelles tentatives espacées, jobs en échec conservés pour être visibles. */

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.ts';
 import { AutorisationModule } from './autorisation/autorisation.module.ts';
+import { CandidaturesModule } from './candidatures/candidatures.module.ts';
 import { CatalogueModule } from './catalogue/catalogue.module.ts';
 import { ConfigModule } from './config/config.module.ts';
 import { DocumentsModule } from './documents/documents.module.ts';
@@ -9,7 +10,9 @@ import { InfraModule } from './infra/infra.module.ts';
 import { NotificationsModule } from './notifications/notifications.module.ts';
 import { SanteModule } from './sante/sante.module.ts';
 import { StockageModule } from './stockage/stockage.module.ts';
+import { SejourModule } from './sejour/sejour.module.ts';
 import { UtilisateursModule } from './utilisateurs/utilisateurs.module.ts';
+import { VisaModule } from './visa/visa.module.ts';
 
 @Module({
   imports: [
@@ -22,6 +25,9 @@ import { UtilisateursModule } from './utilisateurs/utilisateurs.module.ts';
     DossiersModule,
     CatalogueModule,
     DocumentsModule,
+    CandidaturesModule,
+    VisaModule,
+    SejourModule,
     UtilisateursModule,
     SanteModule,
   ],
