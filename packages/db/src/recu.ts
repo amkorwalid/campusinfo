@@ -42,7 +42,11 @@ export const chargerDonneesRecu = async (
           montantTotal: true,
           lignes: {
             orderBy: { id: 'asc' },
-            select: { quantite: true, prixUnitaire: true, prestation: { select: { libelle: true } } },
+            select: {
+              quantite: true,
+              prixUnitaire: true,
+              prestation: { select: { libelle: true } },
+            },
           },
           paiements: { select: { id: true, montant: true } },
           dossier: {
