@@ -7,6 +7,7 @@ const LIENS = [
   { href: '/admin/utilisateurs', libelle: 'Utilisateurs' },
   { href: '/admin/catalogue', libelle: 'Catalogue' },
   { href: '/admin/tarifs', libelle: 'Tarifs et factures' },
+  { href: '/admin/site', libelle: 'Site public' },
   { href: '/admin/audit', libelle: 'Journal d’audit' },
   { href: '/admin/jobs', libelle: 'Envois en échec' },
 ];

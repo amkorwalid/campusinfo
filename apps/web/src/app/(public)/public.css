@@ -1,0 +1,233 @@
+/* Site public — direction A « Clair » : fond blanc, bleu du logo, orange en accent. */
+.pub-entete {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 3px solid var(--orange);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.pub-nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+
+.pub-nav a {
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--texte);
+  font-weight: 500;
+}
+
+.pub-nav a:hover {
+  background: var(--bleu-pale);
+}
+
+.pub-compte {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pub-principal {
+  outline: none;
+}
+
+.pub-centre {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+.pub-hero {
+  background: linear-gradient(135deg, var(--bleu-pale), #fff 70%);
+  padding: 4rem 0 3.5rem;
+}
+
+.pub-hero h1 {
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  max-width: 22ch;
+  margin-bottom: 1rem;
+}
+
+.pub-hero-texte {
+  font-size: 1.15rem;
+  max-width: 48ch;
+  color: var(--texte-doux);
+  margin: 0 0 1.5rem;
+}
+
+.pub-bouton-orange {
+  background: var(--orange);
+  color: #1e293b;
+}
+
+.pub-bouton-orange:hover {
+  background: #d98200;
+}
+
+.pub-chiffres {
+  background: var(--bleu-fonce);
+  color: #fff;
+}
+
+.pub-chiffres-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  padding-block: 1.5rem;
+  text-align: center;
+}
+
+.pub-chiffres p {
+  margin: 0;
+}
+
+.pub-chiffres strong {
+  display: block;
+  font-size: 2rem;
+}
+
+.pub-section {
+  padding: 3rem 0;
+}
+
+.pub-fond {
+  background: #fff;
+  border-block: 1px solid var(--bordure);
+}
+
+.pub-section h2 {
+  font-size: 1.6rem;
+  color: var(--bleu-fonce);
+  margin-bottom: 1.25rem;
+}
+
+.pub-etapes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem;
+}
+
+.pub-etapes li {
+  position: relative;
+  padding-top: 0.25rem;
+}
+
+.pub-etape-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #1e293b;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.pub-cartes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.pub-cartes h3 {
+  margin-bottom: 0.25rem;
+}
+
+.pub-cartes blockquote {
+  margin: 0;
+}
+
+.pub-cartes footer {
+  color: var(--texte-doux);
+  margin-top: 0.5rem;
+}
+
+.pub-rappel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.pub-texte {
+  max-width: 46rem;
+}
+
+.pub-texte h3 {
+  margin-top: 1.5rem;
+  color: var(--bleu-fonce);
+}
+
+.pub-pied {
+  background: #0f2a43;
+  color: #e2e8f0;
+  padding: 2rem 1.25rem 1rem;
+}
+
+.pub-pied a {
+  color: #fff;
+}
+
+.pub-pied h2 {
+  font-size: 1rem;
+  color: #fff;
+}
+
+.pub-pied .marque,
+.pub-pied .marque span {
+  color: #fff;
+}
+
+.pub-pied-grille {
+  max-width: 68rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem;
+}
+
+.pub-droits {
+  text-align: center;
+  margin: 1.5rem 0 0;
+  color: #b8c4d2;
+  font-size: 0.9rem;
+}
+
+.liste-nue {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+@media (max-width: 52rem) {
+  .pub-rappel {
+    grid-template-columns: 1fr;
+  }
+
+  .pub-hero {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .pub-section {
+    padding: 2rem 0;
+  }
+}
