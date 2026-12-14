@@ -41,6 +41,15 @@ anglais et arabe (RTL) ensuite.
 - Erreurs : `ErreurMetier` avec un `code` de `CodeErreur` (packages/shared) que le web traduit.
 - Corps de requête validés par `valider(schemaZod, corps)` : le 400 nomme les champs, jamais les valeurs.
 
+## Notifications et web
+
+- Toute notification passe par `NotificationsService.notifier()` (apps/api/src/notifications) : ligne dans
+  l'application + email + WhatsApp (désactivé par défaut, `WHATSAPP_ACTIVE`) via les files, jamais pendant la requête.
+- Web : écrans client (`'use client'`) qui appellent l'API par `useApi`/`agir` (apps/web/src/lib/utiliser-api.ts) ;
+  composants du design dans `apps/web/src/components/ui.tsx`, styles dans `globals.css`, libellés français des
+  énumérations dans `lib/libelles.ts` (un test vérifie qu'aucune valeur n'est oubliée). Espaces : `/etudiant`,
+  `/conseiller` (l'administrateur y a accès), `/admin`.
+
 ## Règles non négociables
 
 - PAS de paiement en ligne. L'administrateur enregistre les paiements reçus (espèces ou virement).
@@ -62,6 +71,8 @@ anglais et arabe (RTL) ensuite.
   (vidée puis migrée à chaque lancement) : `pnpm --filter @campusinfo/db exec vitest run --project unit`
 - Schéma : modifier `schema.prisma` puis `pnpm db:migrate` (nouvelle migration) ; `pnpm db:studio` pour explorer.
   Ne pas modifier une migration déjà appliquée.
+- Parcours de bout en bout dans Chrome (api, web et base seedée en marche) :
+  `E2E_WEB=http://localhost:3000 pnpm --filter @campusinfo/web e2e` (`apps/web/e2e/parcours.e2e.mjs`, hors `pnpm test`)
 - Email de test via la file et le worker : `pnpm --filter @campusinfo/worker email:test`, visible sur http://localhost:8025
 - Ports : web 3000 · api 3001 (`/api`, santé : `/api/sante`) · Postgres 5432 · Redis 6379 · S3 9000 (console : http://localhost:9001/rustfs/console/) · Mailpit 8025
 - Comptes de démo : `admin@`, `conseiller1..3@`, `etudiant01..10@example.test`, mot de passe `SEED_PASSWORD`

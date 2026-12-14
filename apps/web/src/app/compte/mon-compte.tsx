@@ -1,10 +1,12 @@
 'use client';
 
 import type { Role, StatutDossier } from '@campusinfo/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Message } from '@/components/formulaire';
 import { appelerApi, messageErreur } from '@/lib/api';
+import { ACCUEIL } from '@/lib/session';
 
 interface Moi {
   prenom: string;
@@ -69,6 +71,9 @@ export function MonCompte() {
             </>
           )}
         </dl>
+        <p>
+          <Link href={ACCUEIL[moi.role]}>Retour à mon espace</Link>
+        </p>
         <button type="button" onClick={deconnecter}>
           Se déconnecter
         </button>

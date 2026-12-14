@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from './audit/audit.module.ts';
 import { AuthModule } from './auth/auth.module.ts';
 import { AutorisationModule } from './autorisation/autorisation.module.ts';
 import { BilanModule } from './bilan/bilan.module.ts';
@@ -42,6 +43,7 @@ import { VisaModule } from './visa/visa.module.ts';
     RendezVousModule,
     TachesModule,
     SupervisionModule,
+    AuditModule,
     UtilisateursModule,
     SanteModule,
   ],
