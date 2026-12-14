@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { StatutDossier } from './enums.ts';
-import { ciblesAutorisees, estEtatActif, estTransitionAutorisee } from './transitions-dossier.ts';
+import {
+  ciblesAutorisees,
+  ETATS_ACTIFS,
+  estEtatActif,
+  estTransitionAutorisee,
+} from './transitions-dossier.ts';
 
 describe('transitions du dossier (diagramme d’états)', () => {
   it('suit le chemin nominal de PROSPECT à ARCHIVE', () => {
@@ -43,5 +48,45 @@ describe('transitions du dossier (diagramme d’états)', () => {
 
   it('autorise le recours après un refus de visa', () => {
     expect(estTransitionAutorisee('VISA_REFUSE', 'VISA_EN_COURS')).toBe(true);
+  });
+});
+
+describe('table complète des transitions (diagramme d’états 10)', () => {
+  // Une ligne par flèche du diagramme, hors SUSPENDU et ANNULE depuis un état actif.
+  const FLECHES: [StatutDossier, StatutDossier][] = [
+    ['PROSPECT', 'BILAN_EN_COURS'],
+    ['BILAN_EN_COURS', 'RECOMMANDATIONS_PROPOSEES'],
+    ['RECOMMANDATIONS_PROPOSEES', 'BILAN_EN_COURS'],
+    ['RECOMMANDATIONS_PROPOSEES', 'ATTENTE_ACOMPTE'],
+    ['ATTENTE_ACOMPTE', 'DOCUMENTS_EN_COLLECTE'],
+    ['DOCUMENTS_EN_COLLECTE', 'CANDIDATURES_EN_COURS'],
+    ['CANDIDATURES_EN_COURS', 'ATTENTE_REPONSES'],
+    ['ATTENTE_REPONSES', 'CHOIX_OFFRE'],
+    ['ATTENTE_REPONSES', 'REFUSE'],
+    ['CHOIX_OFFRE', 'VISA_EN_COURS'],
+    ['VISA_EN_COURS', 'PREPARATION_DEPART'],
+    ['VISA_EN_COURS', 'VISA_REFUSE'],
+    ['VISA_REFUSE', 'VISA_EN_COURS'],
+    ['PREPARATION_DEPART', 'PARTI'],
+    ['SUSPENDU', 'ANNULE'],
+    ['REFUSE', 'ARCHIVE'],
+    ['VISA_REFUSE', 'ARCHIVE'],
+    ['PARTI', 'ARCHIVE'],
+    ['ANNULE', 'ARCHIVE'],
+  ];
+
+  it('n’autorise que les flèches du diagramme, SUSPENDU et ANNULE depuis les états actifs, et le retour de SUSPENDU', () => {
+    const attendues = new Set(FLECHES.map(([a, b]) => `${a}>${b}`));
+    for (const actif of ETATS_ACTIFS) {
+      attendues.add(`${actif}>SUSPENDU`);
+      attendues.add(`${actif}>ANNULE`);
+      attendues.add(`SUSPENDU>${actif}`); // retour à l'état d'origine (vérifié par le service)
+    }
+    const statuts = Object.values(StatutDossier);
+    for (const a of statuts) {
+      for (const b of statuts) {
+        expect(estTransitionAutorisee(a, b), `${a} → ${b}`).toBe(attendues.has(`${a}>${b}`));
+      }
+    }
   });
 });
