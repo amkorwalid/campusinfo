@@ -62,3 +62,87 @@ h1 {
 .etat-erreur {
   color: var(--erreur);
 }
+
+/* Formulaires provisoires de la phase 1 */
+.formulaire {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.champ {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.champ label {
+  font-weight: 600;
+}
+
+.champ input {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.5rem;
+}
+
+.aide {
+  color: #475569;
+}
+
+.case {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.case input {
+  margin-top: 0.3rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  justify-self: start;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--bleu);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--bleu);
+}
+
+.message-erreur {
+  color: var(--erreur);
+}
+
+.message-succes {
+  color: var(--succes);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 0.5rem;
+}
+
+.navigation {
+  display: flex;
+  gap: 1rem;
+}

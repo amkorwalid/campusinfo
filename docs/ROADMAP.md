@@ -55,13 +55,13 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 
 **Objectif :** chacun se connecte et ne voit que ce qu'il a le droit de voir.
 
-- [ ] Inscription étudiant : crée `Utilisateur` INACTIF + `Etudiant` + `Dossier` PROSPECT + consentement horodaté, dans une transaction (séquence 6)
-- [ ] Email d'activation : jeton à usage unique, valable 24 h, activation en POST
-- [ ] Connexion, déconnexion, jeton d'accès + jeton de rafraîchissement, mot de passe oublié
-- [ ] Mots de passe hachés (Argon2), limite de tentatives de connexion
-- [ ] Rôles : ETUDIANT, CONSEILLER, ADMINISTRATEUR (l'administrateur a aussi les droits conseiller)
-- [ ] Guard d'accès au dossier : conseiller assigné, administrateur ou étudiant propriétaire
-- [ ] Création des comptes conseiller et administrateur par l'administrateur uniquement
+- [x] Inscription étudiant : crée `Utilisateur` INACTIF + `Etudiant` + `Dossier` PROSPECT + consentement horodaté, dans une transaction (séquence 6)
+- [x] Email d'activation : jeton à usage unique, valable 24 h, activation en POST
+- [x] Connexion, déconnexion, jeton d'accès + jeton de rafraîchissement, mot de passe oublié
+- [x] Mots de passe hachés (Argon2), limite de tentatives de connexion
+- [x] Rôles : ETUDIANT, CONSEILLER, ADMINISTRATEUR (l'administrateur a aussi les droits conseiller)
+- [x] Guard d'accès au dossier : conseiller assigné, administrateur ou étudiant propriétaire
+- [x] Création des comptes conseiller et administrateur par l'administrateur uniquement
 
 **Terminé quand :** chaque règle d'accès a un test qui prouve qu'un autre utilisateur reçoit une erreur 403 (étudiant A vers le dossier de B, conseiller vers un dossier non assigné).
 

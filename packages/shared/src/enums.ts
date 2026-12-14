@@ -40,6 +40,10 @@ export type ModePaiement = (typeof ModePaiement)[keyof typeof ModePaiement];
 export const TypeFacture = enumeration('ACOMPTE', 'SOLDE', 'AUTRE');
 export type TypeFacture = (typeof TypeFacture)[keyof typeof TypeFacture];
 
+/** Jetons envoyés par email (activation, mot de passe oublié, invitation de l'équipe). */
+export const TypeJeton = enumeration('ACTIVATION', 'REINITIALISATION', 'INVITATION');
+export type TypeJeton = (typeof TypeJeton)[keyof typeof TypeJeton];
+
 /** L'administrateur a aussi les droits du conseiller. */
 export const Role = enumeration('ETUDIANT', 'CONSEILLER', 'ADMINISTRATEUR');
 export type Role = (typeof Role)[keyof typeof Role];
