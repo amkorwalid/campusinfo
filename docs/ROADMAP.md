@@ -191,9 +191,10 @@ l'hébergeur (détails et procédures dans `docs/SECURITE.md` et `docs/EXPLOITAT
       personnelles, `/api/sante`, écran des jobs ; **sonde externe et alertes à brancher** (voir exploitation)
 - [ ] Hébergement : au Maroc, ou à l'étranger après autorisation de la CNDP (décision de l'agence)
 - [ ] Déclaration CNDP du traitement par l'agence ; politique de confidentialité publiée (texte de travail
-      en ligne sur `/confidentialite`, à faire valider et à compléter avec le numéro de récépissé)
-- [ ] Recette par l'agence avec ses vrais cas, corrections, puis mise en production (déroulé dans `docs/EXPLOITATION.md`)
-- [ ] Formation des conseillers et de l'administrateur (programme dans `docs/EXPLOITATION.md`)
+      en ligne sur `/confidentialite` ; projet de dossier dans `docs/CNDP.md` ; à faire valider par l'agence
+      et à compléter avec le numéro de récépissé)
+- [ ] Recette par l'agence avec ses vrais cas, corrections, puis mise en production (cahier de recette prêt dans `docs/RECETTE.md`, déroulé de mise en production dans `docs/EXPLOITATION.md`)
+- [ ] Formation des conseillers et de l'administrateur (programme prêt dans `docs/FORMATION.md`)
 
 ---
 
