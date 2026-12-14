@@ -254,6 +254,7 @@ model Pays {
   universites     Universite[]
   documentsRequis DocumentRequis[]
   etudiants       EtudiantPays[]
+  dossiers        Dossier[]        @relation("DestinationDossier")
 }
 
 /// Etudiant * --> * Pays : souhaite
@@ -313,16 +314,19 @@ model DocumentRequis {
 // =====================================================================
 
 model Dossier {
-  id              String        @id @default(uuid(7)) @db.Uuid
-  reference       String        @unique // ex. CI-2026-0001
-  statut          StatutDossier @default(PROSPECT) // ne change que par DossierService.changerStatut()
-  anneeAcademique String?
-  dateOuverture   DateTime      @default(now())
-  dateCloture     DateTime?
-  etudiantId      String        @db.Uuid
-  etudiant        Etudiant      @relation(fields: [etudiantId], references: [utilisateurId])
-  conseillerId    String?       @db.Uuid
-  conseiller      Conseiller?   @relation(fields: [conseillerId], references: [utilisateurId])
+  id                String        @id @default(uuid(7)) @db.Uuid
+  reference         String        @unique // ex. CI-2026-0001
+  statut            StatutDossier @default(PROSPECT) // ne change que par DossierService.changerStatut()
+  anneeAcademique   String?
+  dateOuverture     DateTime      @default(now())
+  dateCloture       DateTime?
+  etudiantId        String        @db.Uuid
+  etudiant          Etudiant      @relation(fields: [etudiantId], references: [utilisateurId])
+  conseillerId      String?       @db.Uuid
+  conseiller        Conseiller?   @relation(fields: [conseillerId], references: [utilisateurId])
+  // ÉCART : destination choisie, absente du diagramme (phase 3). La checklist de documents en découle.
+  paysDestinationId String?       @db.Uuid
+  paysDestination   Pays?         @relation("DestinationDossier", fields: [paysDestinationId], references: [id])
 
   historiquesStatut HistoriqueStatut[]
   bilan             BilanOrientation?

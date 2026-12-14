@@ -14,3 +14,4 @@ export const createPrismaClient = (databaseUrl: string): PrismaClient =>
   new PrismaClient(prismaClientOptions(databaseUrl));
 
 export { prochaineReferenceDossier } from './reference-dossier.ts';
+export { expirerDocuments } from './documents.ts';

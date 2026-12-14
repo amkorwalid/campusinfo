@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.ts';
 import { AutorisationModule } from './autorisation/autorisation.module.ts';
+import { CatalogueModule } from './catalogue/catalogue.module.ts';
 import { ConfigModule } from './config/config.module.ts';
+import { DocumentsModule } from './documents/documents.module.ts';
 import { DossiersModule } from './dossiers/dossiers.module.ts';
 import { InfraModule } from './infra/infra.module.ts';
 import { NotificationsModule } from './notifications/notifications.module.ts';
 import { SanteModule } from './sante/sante.module.ts';
+import { StockageModule } from './stockage/stockage.module.ts';
 import { UtilisateursModule } from './utilisateurs/utilisateurs.module.ts';
 
 @Module({
@@ -13,9 +16,12 @@ import { UtilisateursModule } from './utilisateurs/utilisateurs.module.ts';
     ConfigModule,
     InfraModule,
     NotificationsModule,
+    StockageModule,
     AutorisationModule,
     AuthModule,
     DossiersModule,
+    CatalogueModule,
+    DocumentsModule,
     UtilisateursModule,
     SanteModule,
   ],

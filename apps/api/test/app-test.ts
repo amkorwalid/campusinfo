@@ -9,6 +9,8 @@ import { configurerApp } from '../src/app.ts';
 import { CompteursMemoire, STOCKAGE_COMPTEURS } from '../src/auth/limiteur/compteurs.ts';
 import { CONFIG, type Config } from '../src/config/config.ts';
 import { PrismaService } from '../src/infra/prisma.service.ts';
+import { STOCKAGE } from '../src/stockage/stockage.ts';
+import { StockageMemoire } from './stockage-memoire.ts';
 import { FILE_EMAILS, type FileEmails } from '../src/notifications/file-emails.ts';
 import { lireEnvTest } from './env.ts';
 
@@ -37,6 +39,7 @@ export interface AppTest {
   prisma: PrismaService;
   emails: FauxFileEmails;
   compteurs: CompteursMemoire;
+  stockage: StockageMemoire;
 }
 
 export const demarrerAppTest = async (): Promise<AppTest> => {
@@ -53,11 +56,13 @@ export const demarrerAppTest = async (): Promise<AppTest> => {
     S3_SECRET_KEY: 'test',
     S3_BUCKET: 'test',
     S3_FORCE_PATH_STYLE: true,
+    S3_CHIFFREMENT: false,
     JWT_SECRET: 'secret-jwt-des-tests-d-integration-0123456789',
     API_TRUST_PROXY: 0,
   };
   const emails = new FauxFileEmails();
   const compteurs = new CompteursMemoire();
+  const stockage = new StockageMemoire();
 
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(CONFIG)
@@ -66,11 +71,13 @@ export const demarrerAppTest = async (): Promise<AppTest> => {
     .useValue(emails)
     .overrideProvider(STOCKAGE_COMPTEURS)
     .useValue(compteurs)
+    .overrideProvider(STOCKAGE)
+    .useValue(stockage)
     .compile();
   const app = module.createNestApplication({ logger: ['error'] });
   configurerApp(app, config);
   await app.init();
-  return { app, prisma: app.get(PrismaService), emails, compteurs };
+  return { app, prisma: app.get(PrismaService), emails, compteurs, stockage };
 };
 
 export const viderBase = async (prisma: PrismaService): Promise<void> => {
