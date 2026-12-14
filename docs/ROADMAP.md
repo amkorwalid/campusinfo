@@ -158,12 +158,12 @@ D'après les maquettes dans `docs/design/`.
 
 ## Phase 8 — Site public, contenu et langues
 
-- [ ] Page d'accueil selon la direction retenue (A Clair, B Énergie ou C Globe)
-- [ ] Pages destinations et programmes, alimentées par le catalogue
-- [ ] Formulaire de rappel avec consentement (loi 09-08), création d'un prospect et d'un rendez-vous
-- [ ] Contenu du site géré par l'administrateur (textes, témoignages réels avec accord)
-- [ ] Français au lancement ; préparer l'anglais et l'arabe (mise en page de droite à gauche)
-- [ ] SEO : métadonnées, plan du site, une page par destination
+- [x] Page d'accueil selon la direction retenue (A Clair, B Énergie ou C Globe) — direction A réalisée par défaut ; à confirmer avec l'agence (question ouverte ci-dessous), les sections sont isolées pour changer de direction à moindre coût
+- [x] Pages destinations et programmes, alimentées par le catalogue
+- [x] Formulaire de rappel avec consentement (loi 09-08), création d'un prospect et d'un rendez-vous
+- [x] Contenu du site géré par l'administrateur (textes, témoignages réels avec accord)
+- [x] Français au lancement ; préparer l'anglais et l'arabe (mise en page de droite à gauche) — dictionnaires fr/en/ar de même clés (testé), `lang`/`dir` posés sur la racine du site, CSS en propriétés logiques ; en et ar ne sont pas encore ouverts au public (`LANGUES_OUVERTES`) : traductions à faire relire par l'agence ; le contenu édité par l'administrateur est en français
+- [x] SEO : métadonnées, plan du site, une page par destination
 
 ---
 

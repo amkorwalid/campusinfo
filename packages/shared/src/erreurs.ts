@@ -25,6 +25,7 @@ export const CodeErreur = {
   FACTURE_ANNULEE: 'FACTURE_ANNULEE',
   ACOMPTE_NON_CONFIGURE: 'ACOMPTE_NON_CONFIGURE',
   RECOMMANDATIONS_ABSENTES: 'RECOMMANDATIONS_ABSENTES',
+  ACCORD_REQUIS: 'ACCORD_REQUIS',
 } as const;
 export type CodeErreur = (typeof CodeErreur)[keyof typeof CodeErreur];
 

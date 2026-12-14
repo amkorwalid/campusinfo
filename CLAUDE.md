@@ -50,6 +50,11 @@ anglais et arabe (RTL) ensuite.
   énumérations dans `lib/libelles.ts` (un test vérifie qu'aucune valeur n'est oubliée). Espaces : `/etudiant`,
   `/conseiller` (l'administrateur y a accès), `/admin`.
 
+- Site public (`apps/web/src/app/(public)`) : textes par défaut et clés autorisées dans `packages/shared/src/site.ts`,
+  édités par l'administrateur (`/admin/site`) ; aucun chiffre affiché tant qu'il n'est pas saisi ; un témoignage
+  n'est publiable qu'avec la date de l'accord de la personne (CHECK en base). Langues : `src/i18n` (fr ouvert ;
+  en et ar préparés).
+
 ## Règles non négociables
 
 - PAS de paiement en ligne. L'administrateur enregistre les paiements reçus (espèces ou virement).

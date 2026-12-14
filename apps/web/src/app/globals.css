@@ -96,8 +96,8 @@ a {
 
 .intro {
   margin: 0.25rem 0 0;
-  border-left: 4px solid var(--orange);
-  padding-left: 0.75rem;
+  border-inline-start: 4px solid var(--orange);
+  padding-inline-start: 0.75rem;
   color: var(--texte-doux);
 }
 
@@ -118,7 +118,7 @@ dd {
 /* ---------- Coque applicative ---------- */
 .lien-evitement {
   position: absolute;
-  left: -999px;
+  inset-inline-start: -999px;
   top: 0;
   background: var(--surface);
   padding: 0.5rem 1rem;
@@ -126,7 +126,7 @@ dd {
 }
 
 .lien-evitement:focus {
-  left: 0.5rem;
+  inset-inline-start: 0.5rem;
   top: 0.5rem;
 }
 
@@ -187,14 +187,14 @@ dd {
 
 .bouton.menu-bouton {
   display: none;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .barre-utilisateur {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .utilisateur {
@@ -202,7 +202,7 @@ dd {
   line-height: 1.2;
   text-decoration: none;
   color: var(--texte);
-  text-align: right;
+  text-align: end;
 }
 
 .utilisateur small {
@@ -219,7 +219,7 @@ dd {
 .cloche-nb {
   position: absolute;
   top: -0.2rem;
-  right: -0.35rem;
+  inset-inline-end: -0.35rem;
   min-width: 1.15rem;
   padding: 0 0.25rem;
   border-radius: 999px;
@@ -548,7 +548,7 @@ table {
 
 th,
 td {
-  text-align: left;
+  text-align: start;
   padding: 0.6rem 0.85rem;
   border-bottom: 1px solid var(--bordure);
   vertical-align: top;
@@ -567,7 +567,7 @@ tbody tr:last-child td {
 
 td.num,
 th.num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -656,7 +656,7 @@ th.num {
   }
 
   .barre-utilisateur {
-    margin-left: 0;
+    margin-inline-start: 0;
     width: 100%;
     justify-content: space-between;
     order: 6;
@@ -774,5 +774,5 @@ summary {
 .barres-valeur {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  text-align: right;
+  text-align: end;
 }

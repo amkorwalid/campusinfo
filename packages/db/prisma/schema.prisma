@@ -638,3 +638,28 @@ model JournalAudit {
   @@index([acteurId])
   @@index([date])
 }
+
+// =====================================================================
+// Site public : contenu géré par l'administrateur (phase 8). ÉCARTS au diagramme de classes.
+// =====================================================================
+
+/// Texte du site public, par clé. Seules les clés de packages/shared (CLES_CONTENU_SITE) sont acceptées.
+model ContenuSite {
+  cle              String   @id
+  valeur           String
+  dateModification DateTime @updatedAt
+}
+
+/// Témoignage affiché sur le site. Publiable seulement avec l'accord de la personne (CHECK en base).
+model Temoignage {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  nom         String
+  destination String?
+  texte       String
+  /// Date de l'accord écrit de la personne pour afficher son témoignage.
+  accord      DateTime?
+  publie      Boolean   @default(false)
+  ordre       Int       @default(0)
+
+  @@index([publie, ordre])
+}
