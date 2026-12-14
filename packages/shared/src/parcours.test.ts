@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { StatutCandidature, StatutDemande, StatutVisa } from './enums.ts';
+import { StatutCandidature, StatutDemande, StatutRendezVous, StatutVisa } from './enums.ts';
 import {
   ciblesCandidature,
   estTransitionCandidatureAutorisee,
   estTransitionDemandeAutorisee,
+  estTransitionRendezVousAutorisee,
   estTransitionVisaAutorisee,
 } from './parcours.ts';
 
@@ -64,6 +65,18 @@ describe('transitions de demande (logement, accueil)', () => {
       'EN_COURS>CONFIRMEE',
       'EN_COURS>ANNULEE',
       'CONFIRMEE>ANNULEE',
+    ]);
+  });
+});
+
+describe('transitions de rendez-vous', () => {
+  it('n’autorise que les flèches prévues', () => {
+    verifier(tout(StatutRendezVous), estTransitionRendezVousAutorisee, [
+      'DEMANDE>CONFIRME',
+      'DEMANDE>ANNULE',
+      'CONFIRME>HONORE',
+      'CONFIRME>ABSENT',
+      'CONFIRME>ANNULE',
     ]);
   });
 });

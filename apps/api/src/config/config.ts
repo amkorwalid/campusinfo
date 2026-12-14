@@ -22,6 +22,8 @@ const schema = z.object({
   API_TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   // Coordonnées bancaires de l'agence, affichées à l'étudiant pour son virement (RIB : question ouverte
   // avec l'agence, voir docs/ROADMAP.md). Vides : l'espace étudiant n'affiche pas de RIB.
+  // WhatsApp Business : désactivé par défaut. Activé, le worker envoie les messages de la file « whatsapp ».
+  WHATSAPP_ACTIVE: z.stringbool().default(false),
   AGENCE_TITULAIRE: z.string().optional(),
   AGENCE_BANQUE: z.string().optional(),
   AGENCE_RIB: z.string().optional(),

@@ -7,16 +7,14 @@ import {
   type TypeDocument,
   TYPES_DOCUMENT_MULTIPLES,
 } from '@campusinfo/shared';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import type { UtilisateurConnecte } from '../autorisation/types.ts';
 import { ErreurMetier } from '../commun/erreurs.ts';
-import { CONFIG, type Config } from '../config/config.ts';
 import { DossierService } from '../dossiers/dossier.service.ts';
 import { verrouillerDossier } from '../dossiers/verrou.ts';
 import { PrismaService } from '../infra/prisma.service.ts';
-import { emailDecisionDocument, emailNouveauDocument } from '../notifications/emails.ts';
-import { FILE_EMAILS, type FileEmails, planifierEmail } from '../notifications/file-emails.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 import { FichiersDossier } from '../stockage/fichiers-dossier.ts';
 import { STOCKAGE, type Stockage } from '../stockage/stockage.ts';
 import type { schemaDecisionDocument } from './schemas.ts';
@@ -63,15 +61,12 @@ const ajouterJours = (date: Date, jours: number): Date =>
 
 @Injectable()
 export class DocumentsService {
-  private readonly logger = new Logger('Documents');
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly dossiers: DossierService,
     @Inject(STOCKAGE) private readonly stockage: Stockage,
     private readonly fichiers: FichiersDossier,
-    @Inject(FILE_EMAILS) private readonly emails: FileEmails,
-    @Inject(CONFIG) private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ---------- Destination et checklist ----------
@@ -280,18 +275,13 @@ export class DocumentsService {
     }
 
     if (resultat.notification) {
-      const { conseiller, reference } = resultat.notification;
-      await planifierEmail(
-        this.emails,
-        this.logger,
-        'document-soumis',
-        emailNouveauDocument(
-          conseiller.email,
-          conseiller.prenom,
-          reference,
-          `${this.config.WEB_URL}/conseiller/dossiers/${dossierId}`,
-        ),
-      );
+      await this.notifications.notifierConseiller(dossierId, {
+        type: 'DOCUMENT',
+        nomJob: 'document-soumis',
+        message: `Un document a été envoyé sur le dossier ${resultat.notification.reference} : il attend votre validation.`,
+        sujetEmail: `Campus Info — nouveau document à valider (${resultat.notification.reference})`,
+        lien: `/conseiller/dossiers/${dossierId}`,
+      });
     }
     return this.lireVu(dossierId, resultat.id);
   }
@@ -553,23 +543,19 @@ export class DocumentsService {
     reference: string,
     decision: { statut: 'VALIDE' | 'REJETE' | 'EN_ATTENTE'; motif: string | null },
   ) {
-    const dossier = await this.prisma.dossier.findUnique({
-      where: { id: dossierId },
-      select: { etudiant: { select: { utilisateur: { select: { email: true, prenom: true } } } } },
+    const message =
+      decision.statut === 'VALIDE'
+        ? 'Un de vos documents a été validé.'
+        : decision.statut === 'REJETE'
+          ? `Un de vos documents a été refusé. Motif : ${decision.motif ?? ''}. Envoyez une nouvelle version depuis votre espace.`
+          : 'Votre conseiller vous demande de renvoyer une nouvelle version d’un de vos documents.';
+    await this.notifications.notifierEtudiant(dossierId, {
+      type: 'DOCUMENT',
+      nomJob: 'document-decision',
+      message,
+      sujetEmail: `Campus Info — votre dossier ${reference} : document`,
+      lien: '/etudiant/documents',
+      whatsapp: true,
     });
-    const etudiant = dossier?.etudiant.utilisateur;
-    if (!etudiant) return;
-    await planifierEmail(
-      this.emails,
-      this.logger,
-      'document-decision',
-      emailDecisionDocument(
-        etudiant.email,
-        etudiant.prenom,
-        reference,
-        decision,
-        `${this.config.WEB_URL}/etudiant/documents`,
-      ),
-    );
   }
 }

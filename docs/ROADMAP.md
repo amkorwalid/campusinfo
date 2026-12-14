@@ -116,13 +116,13 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 **Pas de paiement en ligne.** L'étudiant paie à l'agence (espèces) ou par virement ;
 l'administrateur enregistre le paiement reçu (séquence 8).
 
-- [ ] Prestations et tarifs gérés par l'administrateur
-- [ ] Factures numérotées avec lignes ; statuts EMISE, PARTIELLEMENT_PAYEE, PAYEE, ANNULEE
-- [ ] Enregistrement d'un paiement : montant, mode (ESPECES ou VIREMENT), référence, date de réception
-- [ ] Contrôles : rôle administrateur, montant inférieur ou égal au reste dû, facture non annulée
-- [ ] Acompte entièrement payé : dossier ATTENTE_ACOMPTE → DOCUMENTS_EN_COLLECTE
-- [ ] Reçu PDF généré par le worker, déposé dans le stockage, envoyé par email
-- [ ] RIB de l'agence affiché à l'étudiant avec la référence du dossier
+- [x] Prestations et tarifs gérés par l'administrateur
+- [x] Factures numérotées avec lignes ; statuts EMISE, PARTIELLEMENT_PAYEE, PAYEE, ANNULEE
+- [x] Enregistrement d'un paiement : montant, mode (ESPECES ou VIREMENT), référence, date de réception
+- [x] Contrôles : rôle administrateur, montant inférieur ou égal au reste dû, facture non annulée
+- [x] Acompte entièrement payé : dossier ATTENTE_ACOMPTE → DOCUMENTS_EN_COLLECTE
+- [x] Reçu PDF généré par le worker, déposé dans le stockage, envoyé par email
+- [x] RIB de l'agence affiché à l'étudiant avec la référence du dossier
 
 **Terminé quand :** paiement partiel puis complet testés, avec le reçu PDF généré.
 
@@ -130,12 +130,12 @@ l'administrateur enregistre le paiement reçu (séquence 8).
 
 ## Phase 6 — Notifications, messagerie, rendez-vous et tâches
 
-- [ ] File de jobs BullMQ : nouvelles tentatives, jobs en échec visibles
-- [ ] Notifications dans l'application + emails (modèles en français)
-- [ ] WhatsApp Business API, derrière un interrupteur de configuration (désactivé par défaut)
-- [ ] Messagerie rattachée au dossier
-- [ ] Rendez-vous : étudiant ou prospect sans compte, conseiller, canal (agence, téléphone, visio)
-- [ ] Tâches et rappels des conseillers ; relances automatiques (acompte, documents manquants)
+- [x] File de jobs BullMQ : nouvelles tentatives, jobs en échec visibles
+- [x] Notifications dans l'application + emails (modèles en français)
+- [x] WhatsApp Business API, derrière un interrupteur de configuration (désactivé par défaut)
+- [x] Messagerie rattachée au dossier
+- [x] Rendez-vous : étudiant ou prospect sans compte, conseiller, canal (agence, téléphone, visio)
+- [x] Tâches et rappels des conseillers ; relances automatiques (acompte, documents manquants)
 
 **Terminé quand :** aucun envoi email ou WhatsApp ne se fait pendant une requête HTTP.
 

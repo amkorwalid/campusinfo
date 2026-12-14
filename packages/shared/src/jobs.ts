@@ -7,15 +7,24 @@ export const FILES = {
   PLANIFIEES: 'planifiees',
   /** Reçus PDF des paiements : générés par le worker, déposés dans le stockage, envoyés par email. */
   RECUS: 'recus',
+  /** Messages WhatsApp : envoyés seulement si WHATSAPP_ACTIVE (désactivé par défaut). */
+  WHATSAPP: 'whatsapp',
 } as const;
 
 export const TACHES_PLANIFIEES = {
   EXPIRATION_DOCUMENTS: 'expirer-documents',
+  /** Relances automatiques (acompte impayé, documents manquants) et rappels de tâches. */
+  RELANCES: 'relances',
 } as const;
 
 export interface JobEmail {
   destinataire: string;
   sujet: string;
+  texte: string;
+}
+
+export interface JobWhatsapp {
+  destinataire: string;
   texte: string;
 }
 

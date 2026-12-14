@@ -23,6 +23,6 @@ import { SessionsService } from './sessions.service.ts';
       useFactory: (redis: Redis) => new CompteursRedis(redis),
     },
   ],
-  exports: [JetonsCompte],
+  exports: [JetonsCompte, Limiteur],
 })
 export class AuthModule {}

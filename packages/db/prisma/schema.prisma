@@ -585,6 +585,9 @@ model RendezVous {
   canal             CanalRendezVous
   nomProspect       String?
   telephoneProspect String?
+  // ÉCART : coordonnées et consentement du prospect sans compte (loi 09-08, phase 6).
+  emailProspect     String?
+  consentement      DateTime?
   etudiantId        String?          @db.Uuid
   etudiant          Etudiant?        @relation(fields: [etudiantId], references: [utilisateurId])
   conseillerId      String           @db.Uuid
