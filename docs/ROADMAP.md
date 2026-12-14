@@ -42,7 +42,7 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 - [x] Prisma : schéma complet généré depuis le diagramme de classes (diagramme 3), première migration
 - [x] Énumérations partagées : `StatutDossier`, `StatutDocument`, `StatutFacture`, `ModePaiement`, `TypeDocument`
 - [x] Script de données de démo : 1 admin, 3 conseillers, 10 étudiants à des statuts différents, 2 destinations `[Pays]`
-- [ ] Lint, format, tests (Vitest ou Jest) et CI GitHub Actions : lint + tests à chaque pull request — en local : fait ; CI écrite, pas encore exécutée sur GitHub
+- [x] Lint, format, tests (Vitest ou Jest) et CI GitHub Actions : lint + tests à chaque pull request
 - [x] Fichier `.env.example` documenté, aucun secret dans le dépôt
 
 **Terminé quand :** `docker compose up -d && pnpm dev` lance les trois applications, `pnpm db:seed` charge les données de démo, la CI passe.
