@@ -17,3 +17,4 @@ export { prochaineReferenceDossier } from './reference-dossier.ts';
 export { expirerDocuments } from './documents.ts';
 export { prochainNumeroFacture } from './numero-facture.ts';
 export { chargerDonneesRecu, type DonneesRecu } from './recu.ts';
+export { DELAI_ACOMPTE_JOURS, type Relance, trouverRelances } from './relances.ts';

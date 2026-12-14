@@ -6,15 +6,13 @@ import {
   type Role,
   type StatutCandidature,
 } from '@campusinfo/shared';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { ErreurMetier } from '../commun/erreurs.ts';
 import { estDoublon } from '../commun/prisma.ts';
-import { CONFIG, type Config } from '../config/config.ts';
 import { DossierService } from '../dossiers/dossier.service.ts';
 import { exigerStatutDossier, verrouillerDossier } from '../dossiers/verrou.ts';
 import { PrismaService } from '../infra/prisma.service.ts';
-import { emailMiseAJourDossier } from '../notifications/emails.ts';
-import { FILE_EMAILS, type FileEmails, planifierEmail } from '../notifications/file-emails.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 import { FichiersDossier } from '../stockage/fichiers-dossier.ts';
 
 const SELECTION = {
@@ -62,14 +60,11 @@ const REPONSES: Parameters<typeof exigerStatutDossier>[1] = ['ATTENTE_REPONSES',
 
 @Injectable()
 export class CandidaturesService {
-  private readonly logger = new Logger('Candidatures');
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly dossiers: DossierService,
     private readonly fichiers: FichiersDossier,
-    @Inject(FILE_EMAILS) private readonly emails: FileEmails,
-    @Inject(CONFIG) private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   lister(dossierId: string): Promise<CandidatureVue[]> {
@@ -345,24 +340,14 @@ export class CandidaturesService {
     }
   }
 
-  private async prevenirEtudiant(dossierId: string, reference: string, message: string) {
-    const dossier = await this.prisma.dossier.findUnique({
-      where: { id: dossierId },
-      select: { etudiant: { select: { utilisateur: { select: { email: true, prenom: true } } } } },
+  private prevenirEtudiant(dossierId: string, _reference: string, message: string) {
+    return this.notifications.notifierEtudiant(dossierId, {
+      type: 'CANDIDATURE',
+      nomJob: 'candidature-mise-a-jour',
+      message,
+      sujetEmail: 'Campus Info — mise à jour de votre dossier',
+      lien: '/etudiant/candidatures',
+      whatsapp: true,
     });
-    const etudiant = dossier?.etudiant.utilisateur;
-    if (!etudiant) return;
-    await planifierEmail(
-      this.emails,
-      this.logger,
-      'candidature-mise-a-jour',
-      emailMiseAJourDossier(
-        etudiant.email,
-        etudiant.prenom,
-        reference,
-        message,
-        `${this.config.WEB_URL}/etudiant/candidatures`,
-      ),
-    );
   }
 }

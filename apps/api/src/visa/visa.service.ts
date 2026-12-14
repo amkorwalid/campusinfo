@@ -4,14 +4,12 @@ import {
   ETAPES_VISA_PAR_DEFAUT,
   type StatutVisa,
 } from '@campusinfo/shared';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { ErreurMetier } from '../commun/erreurs.ts';
-import { CONFIG, type Config } from '../config/config.ts';
 import { DossierService } from '../dossiers/dossier.service.ts';
 import { exigerStatutDossier, verrouillerDossier } from '../dossiers/verrou.ts';
 import { PrismaService } from '../infra/prisma.service.ts';
-import { emailMiseAJourDossier } from '../notifications/emails.ts';
-import { FILE_EMAILS, type FileEmails, planifierEmail } from '../notifications/file-emails.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 
 const SELECTION = {
   id: true,
@@ -58,13 +56,10 @@ const MESSAGES: Partial<Record<StatutVisa, string>> = {
  */
 @Injectable()
 export class VisaService {
-  private readonly logger = new Logger('Visa');
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly dossiers: DossierService,
-    @Inject(FILE_EMAILS) private readonly emails: FileEmails,
-    @Inject(CONFIG) private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   lister(dossierId: string): Promise<VisaVu[]> {
@@ -270,24 +265,14 @@ export class VisaService {
     return this.prisma.visa.findUniqueOrThrow({ where: { id: visaId }, select: SELECTION });
   }
 
-  private async prevenirEtudiant(dossierId: string, reference: string, message: string) {
-    const dossier = await this.prisma.dossier.findUnique({
-      where: { id: dossierId },
-      select: { etudiant: { select: { utilisateur: { select: { email: true, prenom: true } } } } },
+  private prevenirEtudiant(dossierId: string, _reference: string, message: string) {
+    return this.notifications.notifierEtudiant(dossierId, {
+      type: 'VISA',
+      nomJob: 'visa-mise-a-jour',
+      message,
+      sujetEmail: 'Campus Info — votre visa',
+      lien: '/etudiant/visa',
+      whatsapp: true,
     });
-    const etudiant = dossier?.etudiant.utilisateur;
-    if (!etudiant) return;
-    await planifierEmail(
-      this.emails,
-      this.logger,
-      'visa-mise-a-jour',
-      emailMiseAJourDossier(
-        etudiant.email,
-        etudiant.prenom,
-        reference,
-        message,
-        `${this.config.WEB_URL}/etudiant/visa`,
-      ),
-    );
   }
 }
