@@ -17,3 +17,4 @@ packages/db/src/generated/
 .DS_Store
 Thumbs.db
 *.log
+sauvegardes/

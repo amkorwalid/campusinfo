@@ -10,3 +10,7 @@ allowBuilds:
   # Accélérateur natif facultatif de BullMQ : la version JavaScript suffit
   msgpackr-extract: false
   prisma: true
+
+# Correctif de sécurité : ReDoS dans `effect` ≤ 3.22.0, dépendance transitive de l'outil en ligne de commande Prisma
+overrides:
+  effect: '>=3.22.1 <4'

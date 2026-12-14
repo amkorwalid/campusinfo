@@ -64,6 +64,13 @@ anglais et arabe (RTL) ensuite.
 - Données personnelles (loi 09-08) : jamais dans les logs ; consentement horodaté.
 - Emails, WhatsApp et PDF passent par la file de jobs, jamais pendant la requête HTTP.
 
+## Exploitation
+
+- Revue de sécurité : `docs/SECURITE.md` ; sauvegardes, supervision, recette, CNDP : `docs/EXPLOITATION.md`.
+- Sauvegarde chiffrée : `scripts/sauvegarde.sh` ; test de restauration : `scripts/test-restauration.sh <fichier>`
+  (avec `PG_CONTAINER=campusinfo-postgres-1` en local).
+- En-têtes de sécurité posés dans `apps/api/src/app.ts` et `apps/web/next.config.ts` (test : `test/entetes.test.ts`).
+
 ## Commandes
 
 - Démarrage : `cp .env.example .env` · `docker compose up -d` · `pnpm install` · `pnpm db:deploy` · `pnpm db:seed` · `pnpm dev`

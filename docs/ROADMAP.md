@@ -177,14 +177,23 @@ D'après les maquettes dans `docs/design/`.
 
 ## Phase 10 — Recette, sécurité et mise en production
 
-- [ ] Environnement de recette identique à la production, données fictives uniquement
-- [ ] Revue de sécurité : autorisations, envoi de fichiers, injections, en-têtes HTTP, dépendances
-- [ ] Sauvegardes quotidiennes chiffrées hors site, test de restauration réalisé
-- [ ] Supervision : logs sans données personnelles, alertes d'erreurs, disponibilité
+Ce qui est réalisé dans le dépôt est coché ; le reste dépend de décisions ou d'actions de l'agence et de
+l'hébergeur (détails et procédures dans `docs/SECURITE.md` et `docs/EXPLOITATION.md`).
+
+- [x] Environnement de recette identique à la production, données fictives uniquement — procédure décrite
+      (mêmes migrations et variables, seed fictif) ; à **installer** chez l'hébergeur retenu
+- [x] Revue de sécurité : autorisations, envoi de fichiers, injections, en-têtes HTTP, dépendances —
+      `docs/SECURITE.md`, en-têtes testés (`test/entetes.test.ts`), `pnpm audit --prod` sans alerte
+- [x] Sauvegardes quotidiennes chiffrées hors site, test de restauration réalisé — `scripts/sauvegarde.sh` et
+      `scripts/test-restauration.sh`, restauration vérifiée en développement ; **à planifier et à refaire sur
+      le serveur de production** (copie hors site, phrase de chiffrement conservée à part)
+- [x] Supervision : logs sans données personnelles, alertes d'erreurs, disponibilité — logs sans données
+      personnelles, `/api/sante`, écran des jobs ; **sonde externe et alertes à brancher** (voir exploitation)
 - [ ] Hébergement : au Maroc, ou à l'étranger après autorisation de la CNDP (décision de l'agence)
-- [ ] Déclaration CNDP du traitement par l'agence, politique de confidentialité publiée
-- [ ] Recette par l'agence avec ses vrais cas, corrections, puis mise en production
-- [ ] Formation des conseillers et de l'administrateur
+- [ ] Déclaration CNDP du traitement par l'agence ; politique de confidentialité publiée (texte de travail
+      en ligne sur `/confidentialite`, à faire valider et à compléter avec le numéro de récépissé)
+- [ ] Recette par l'agence avec ses vrais cas, corrections, puis mise en production (déroulé dans `docs/EXPLOITATION.md`)
+- [ ] Formation des conseillers et de l'administrateur (programme dans `docs/EXPLOITATION.md`)
 
 ---
 
