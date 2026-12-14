@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { Champ, lireFormulaire, Message } from '@/components/formulaire';
 import { RenvoyerActivation } from '@/components/renvoyer-activation';
+import type { Role } from '@campusinfo/shared';
 import { appelerApi, messageErreur } from '@/lib/api';
+import { ACCUEIL } from '@/lib/session';
 
 export function FormulaireConnexion() {
   const router = useRouter();
@@ -20,7 +22,9 @@ export function FormulaireConnexion() {
       corps: lireFormulaire(evenement.currentTarget),
     });
     if (resultat.ok) {
-      router.push('/compte');
+      // Chaque rôle arrive dans son espace.
+      const moi = await appelerApi<{ role: Role }>('/auth/moi');
+      router.push(moi.ok ? ACCUEIL[moi.donnees.role] : '/compte');
       return;
     }
     setErreur({

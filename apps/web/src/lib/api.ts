@@ -8,7 +8,8 @@ export type ResultatApi<T> =
   | { ok: false; statut: number; erreur: ErreurApi | null };
 
 export interface OptionsAppel {
-  methode?: 'GET' | 'POST';
+  methode?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** Objet envoyé en JSON, ou FormData (envoi de fichier : le navigateur pose lui-même le Content-Type). */
   corps?: unknown;
 }
 
@@ -37,8 +38,12 @@ export const creerClientApi = (baseUrl: string | undefined, f: typeof fetch = fe
       method: methode,
       credentials: 'include',
       cache: 'no-store',
-      headers: corps === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: corps === undefined ? undefined : JSON.stringify(corps),
+      headers:
+        corps === undefined || corps instanceof FormData
+          ? undefined
+          : { 'Content-Type': 'application/json' },
+      body:
+        corps === undefined ? undefined : corps instanceof FormData ? corps : JSON.stringify(corps),
     });
 
   return async <T>(chemin: string, options: OptionsAppel = {}): Promise<ResultatApi<T>> => {
@@ -82,6 +87,13 @@ const MESSAGES: Partial<Record<CodeErreur, string>> = {
   COMPTE_DESACTIVE: 'Ce compte est désactivé. Contactez l’agence.',
   NON_AUTHENTIFIE: 'Votre session a expiré. Reconnectez-vous.',
   ACCES_REFUSE: 'Vous n’avez pas accès à cette page.',
+  INTROUVABLE: 'Élément introuvable.',
+  TRANSITION_INTERDITE: 'Cette action n’est pas possible dans l’état actuel du dossier.',
+  MOTIF_REQUIS: 'Un motif est obligatoire pour cette action.',
+  ETAPE_INCOMPATIBLE: 'Cette action n’est pas possible à cette étape du dossier.',
+  DOSSIER_CLOS: 'Ce dossier est clos : aucune modification n’est possible.',
+  FICHIER_TROP_GRAND: 'Ce fichier est trop volumineux.',
+  CONFLIT: 'Cette opération est en conflit avec une autre : actualisez la page.',
 };
 
 /** Message à afficher pour un appel échoué. `libelles` : noms lisibles des champs du formulaire. */
@@ -98,5 +110,9 @@ export const messageErreur = (
   if (erreur?.code === 'DONNEES_INVALIDES' && erreur.champs?.length) {
     return `Vérifiez : ${erreur.champs.map((c) => libelles[c] ?? c).join(', ')}.`;
   }
-  return (erreur && MESSAGES[erreur.code]) ?? 'Une erreur est survenue. Réessayez.';
+  const connu = erreur && MESSAGES[erreur.code];
+  if (connu) return connu;
+  // Règles métier refusées (409, 422) : l'API rédige son message en français, sans donnée personnelle.
+  if ((statut === 409 || statut === 422) && erreur?.message) return erreur.message;
+  return 'Une erreur est survenue. Réessayez.';
 };

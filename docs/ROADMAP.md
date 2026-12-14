@@ -145,12 +145,12 @@ l'administrateur enregistre le paiement reçu (séquence 8).
 
 D'après les maquettes dans `docs/design/`.
 
-- [ ] Système de design : couleurs du logo (bleu #1F6FB2 / #3A8FCD, orange #F39200), typographie, composants
-- [ ] Espace étudiant : tableau de bord, bilan d'orientation, documents, candidatures, visa, logement, rendez-vous, factures, messages, profil
-- [ ] Back-office conseiller : tableau des dossiers par statut, fiche dossier, validation des documents, rendez-vous, tâches
-- [ ] Back-office administrateur : pilotage, dossiers à assigner, utilisateurs, catalogue, documents requis, tarifs et factures, journal d'audit
-- [ ] Responsive : l'espace étudiant doit être confortable sur téléphone
-- [ ] Accessibilité : contrastes, navigation au clavier, libellés de formulaires
+- [x] Système de design : couleurs du logo (bleu #1F6FB2 / #3A8FCD, orange #F39200), typographie, composants
+- [x] Espace étudiant : tableau de bord, bilan d'orientation, documents, candidatures, visa, logement, rendez-vous, factures, messages, profil
+- [x] Back-office conseiller : tableau des dossiers par statut, fiche dossier, validation des documents, rendez-vous, tâches
+- [x] Back-office administrateur : pilotage, dossiers à assigner, utilisateurs, catalogue, documents requis, tarifs et factures, journal d'audit
+- [x] Responsive : l'espace étudiant doit être confortable sur téléphone
+- [x] Accessibilité : contrastes, navigation au clavier, libellés de formulaires
 
 **Terminé quand :** les parcours principaux de chaque rôle fonctionnent de bout en bout dans le navigateur.
 
@@ -169,9 +169,9 @@ D'après les maquettes dans `docs/design/`.
 
 ## Phase 9 — Pilotage, audit et statistiques
 
-- [ ] Journal d'audit : consultation de documents, décisions, paiements enregistrés, changements de droits
-- [ ] Tableau de pilotage : dossiers par statut, charge des conseillers, encaissements, factures impayées
-- [ ] Exports CSV pour l'administrateur
+- [x] Journal d'audit : consultation de documents, décisions, paiements enregistrés, changements de droits
+- [x] Tableau de pilotage : dossiers par statut, charge des conseillers, encaissements, factures impayées
+- [x] Exports CSV pour l'administrateur
 
 ---
 

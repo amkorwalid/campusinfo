@@ -122,3 +122,96 @@ describe('POST /api/utilisateurs', () => {
     expect(etudiant.body.champs).toEqual(['role']);
   });
 });
+
+describe('GET /api/utilisateurs et PATCH /api/utilisateurs/:id', () => {
+  it('réservés à l’administrateur : étudiant et conseiller reçoivent 403, sans session 401', async () => {
+    const etudiant = await creerUtilisateur(t.prisma, 'ETUDIANT');
+    const conseiller = await creerUtilisateur(t.prisma, 'CONSEILLER');
+    for (const compte of [etudiant, conseiller]) {
+      const agent = await seConnecter(t.app, compte.email);
+      expect((await agent.get('/api/utilisateurs')).status).toBe(403);
+      expect(
+        (await agent.patch(`/api/utilisateurs/${etudiant.id}`).send({ statutCompte: 'DESACTIVE' }))
+          .status,
+      ).toBe(403);
+    }
+    expect((await request(t.app.getHttpServer()).get('/api/utilisateurs')).status).toBe(401);
+  });
+
+  it('liste filtrée par rôle ou recherche, sans hash de mot de passe', async () => {
+    const admin = await creerUtilisateur(t.prisma, 'ADMINISTRATEUR');
+    const conseiller = await creerUtilisateur(t.prisma, 'CONSEILLER');
+    await creerUtilisateur(t.prisma, 'ETUDIANT');
+    const agent = await seConnecter(t.app, admin.email);
+    expect((await agent.get('/api/utilisateurs')).body).toHaveLength(3);
+    const filtre = await agent.get('/api/utilisateurs?role=CONSEILLER');
+    expect(filtre.body.map((u: { id: string }) => u.id)).toEqual([conseiller.id]);
+    expect(JSON.stringify(filtre.body)).not.toContain('motDePasse');
+    expect(
+      (await agent.get(`/api/utilisateurs?recherche=${conseiller.email.slice(0, 10)}`)).body,
+    ).toHaveLength(1);
+    expect((await agent.get('/api/utilisateurs?role=PIRATE')).status).toBe(400);
+  });
+
+  it('désactive un compte : sessions révoquées, connexion refusée, trace d’audit ; réactivation possible', async () => {
+    const admin = await creerUtilisateur(t.prisma, 'ADMINISTRATEUR');
+    const etudiant = await creerUtilisateur(t.prisma, 'ETUDIANT');
+    const sessionEtudiant = await seConnecter(t.app, etudiant.email);
+    const agent = await seConnecter(t.app, admin.email);
+
+    const r = await agent
+      .patch(`/api/utilisateurs/${etudiant.id}`)
+      .send({ statutCompte: 'DESACTIVE' });
+    expect(r.status).toBe(200);
+    expect(r.body.statutCompte).toBe('DESACTIVE');
+    expect(
+      await t.prisma.sessionUtilisateur.count({
+        where: { utilisateurId: etudiant.id, dateRevocation: null },
+      }),
+    ).toBe(0);
+    expect((await sessionEtudiant.post('/api/auth/rafraichir')).status).toBe(401);
+    expect(
+      (
+        await request(t.app.getHttpServer())
+          .post('/api/auth/connexion')
+          .send({ email: etudiant.email, motDePasse: 'mot-de-passe-de-test-solide' })
+      ).status,
+    ).toBe(403);
+    expect(
+      await t.prisma.journalAudit.count({
+        where: { action: 'UTILISATEUR_DESACTIVE', entiteId: etudiant.id, acteurId: admin.id },
+      }),
+    ).toBe(1);
+
+    expect(
+      (await agent.patch(`/api/utilisateurs/${etudiant.id}`).send({ statutCompte: 'ACTIF' })).body
+        .statutCompte,
+    ).toBe('ACTIF');
+    expect(await t.prisma.journalAudit.count({ where: { action: 'UTILISATEUR_REACTIVE' } })).toBe(
+      1,
+    );
+  });
+
+  it('refus : se désactiver soi-même (422), compte inconnu (404), compte jamais activé (422), statut invalide (400)', async () => {
+    const admin = await creerUtilisateur(t.prisma, 'ADMINISTRATEUR');
+    const inactif = await creerUtilisateur(t.prisma, 'CONSEILLER', 'INACTIF');
+    const agent = await seConnecter(t.app, admin.email);
+    expect(
+      (await agent.patch(`/api/utilisateurs/${admin.id}`).send({ statutCompte: 'DESACTIVE' }))
+        .status,
+    ).toBe(422);
+    expect(
+      (
+        await agent
+          .patch('/api/utilisateurs/00000000-0000-7000-8000-000000000000')
+          .send({ statutCompte: 'ACTIF' })
+      ).status,
+    ).toBe(404);
+    expect(
+      (await agent.patch(`/api/utilisateurs/${inactif.id}`).send({ statutCompte: 'ACTIF' })).status,
+    ).toBe(422);
+    expect(
+      (await agent.patch(`/api/utilisateurs/${admin.id}`).send({ statutCompte: 'INACTIF' })).status,
+    ).toBe(400);
+  });
+});
