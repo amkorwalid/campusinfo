@@ -1,6 +1,6 @@
 // Données des tests d'intégration : comptes et dossiers créés directement en base.
 import { hash } from '@node-rs/argon2';
-import type { Role, StatutCompte } from '@campusinfo/shared';
+import type { Role, StatutCompte, StatutDossier } from '@campusinfo/shared';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { PrismaService } from '../src/infra/prisma.service.ts';
@@ -37,10 +37,11 @@ export const creerDossier = (
   prisma: PrismaService,
   etudiantId: string,
   conseillerId: string | null = null,
+  statut: StatutDossier = 'PROSPECT',
 ) => {
   n += 1;
   return prisma.dossier.create({
-    data: { reference: `TEST-${n}`, etudiantId, conseillerId },
+    data: { reference: `TEST-${n}`, etudiantId, conseillerId, statut },
   });
 };
 

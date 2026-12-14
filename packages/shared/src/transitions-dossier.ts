@@ -52,3 +52,9 @@ export const ciblesAutorisees = (depuis: StatutDossier): readonly StatutDossier[
 
 export const estTransitionAutorisee = (depuis: StatutDossier, vers: StatutDossier): boolean =>
   ciblesAutorisees(depuis).includes(vers);
+
+/** Statuts dont l'entrée exige un motif écrit (diagramme d'états : suspension et annulation). */
+export const statutsAvecMotifObligatoire: readonly StatutDossier[] = [
+  StatutDossier.SUSPENDU,
+  StatutDossier.ANNULE,
+];

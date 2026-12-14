@@ -71,12 +71,12 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 
 **Objectif :** le cœur du système, le cycle de vie du dossier.
 
-- [ ] `DossierService.changerStatut()` : seul point d'entrée pour changer un statut
-- [ ] Transitions autorisées exactement comme le diagramme d'états 10 ; toute autre transition renvoie 422
-- [ ] `HistoriqueStatut` écrit à chaque transition (ancien, nouveau, motif, auteur, date)
-- [ ] SUSPENDU et ANNULE depuis tout état actif, avec motif obligatoire ; retour à l'état d'origine après SUSPENDU
-- [ ] Assignation et réassignation d'un dossier à un conseiller (administrateur)
-- [ ] Un seul dossier actif par étudiant ; nouveau dossier possible après ARCHIVE
+- [x] `DossierService.changerStatut()` : seul point d'entrée pour changer un statut
+- [x] Transitions autorisées exactement comme le diagramme d'états 10 ; toute autre transition renvoie 422
+- [x] `HistoriqueStatut` écrit à chaque transition (ancien, nouveau, motif, auteur, date)
+- [x] SUSPENDU et ANNULE depuis tout état actif, avec motif obligatoire ; retour à l'état d'origine après SUSPENDU
+- [x] Assignation et réassignation d'un dossier à un conseiller (administrateur)
+- [x] Un seul dossier actif par étudiant ; nouveau dossier possible après ARCHIVE
 
 **Terminé quand :** un test couvre chaque transition autorisée et un échantillon de transitions interdites.
 
