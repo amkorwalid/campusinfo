@@ -1,12 +1,11 @@
-import { randomUUID } from 'node:crypto';
 import { type Prisma } from '@campusinfo/db';
 import {
   DUREE_URL_SIGNEE_SECONDES,
   estTransitionDocumentAutorisee,
   STATUTS_ENVOI_POSSIBLE,
   type StatutDossier,
-  TAILLE_MAX_DOCUMENT_OCTETS,
   type TypeDocument,
+  TYPES_DOCUMENT_MULTIPLES,
 } from '@campusinfo/shared';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { z } from 'zod';
@@ -14,11 +13,12 @@ import type { UtilisateurConnecte } from '../autorisation/types.ts';
 import { ErreurMetier } from '../commun/erreurs.ts';
 import { CONFIG, type Config } from '../config/config.ts';
 import { DossierService } from '../dossiers/dossier.service.ts';
+import { verrouillerDossier } from '../dossiers/verrou.ts';
 import { PrismaService } from '../infra/prisma.service.ts';
 import { emailDecisionDocument, emailNouveauDocument } from '../notifications/emails.ts';
 import { FILE_EMAILS, type FileEmails, planifierEmail } from '../notifications/file-emails.ts';
+import { FichiersDossier } from '../stockage/fichiers-dossier.ts';
 import { STOCKAGE, type Stockage } from '../stockage/stockage.ts';
-import { detecterTypeFichier, EXTENSION_PAR_TYPE } from '../stockage/type-fichier.ts';
 import type { schemaDecisionDocument } from './schemas.ts';
 
 /** Statuts de dossier où les documents ne bougent plus (annulé, archivé, suspendu pour impayé, refusé). */
@@ -69,6 +69,7 @@ export class DocumentsService {
     private readonly prisma: PrismaService,
     private readonly dossiers: DossierService,
     @Inject(STOCKAGE) private readonly stockage: Stockage,
+    private readonly fichiers: FichiersDossier,
     @Inject(FILE_EMAILS) private readonly emails: FileEmails,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
@@ -121,7 +122,9 @@ export class DocumentsService {
     const typesRequis = new Set(requis.map((r) => r.type));
 
     for (const r of requis) {
-      const lignes = existants.filter((d) => d.type === r.type && d.type !== 'AUTRE');
+      const lignes = existants.filter(
+        (d) => d.type === r.type && !TYPES_DOCUMENT_MULTIPLES.includes(d.type),
+      );
       if (lignes.length === 0) {
         await tx.document.create({
           data: {
@@ -211,30 +214,7 @@ export class DocumentsService {
     contenu: Buffer,
     acteur: UtilisateurConnecte,
   ): Promise<DocumentVu> {
-    if (contenu.length === 0) {
-      throw new ErreurMetier(HttpStatus.BAD_REQUEST, 'DONNEES_INVALIDES', 'Fichier vide', {
-        champs: ['fichier'],
-      });
-    }
-    if (contenu.length > TAILLE_MAX_DOCUMENT_OCTETS) {
-      throw new ErreurMetier(
-        HttpStatus.PAYLOAD_TOO_LARGE,
-        'FICHIER_TROP_GRAND',
-        `Le fichier dépasse ${TAILLE_MAX_DOCUMENT_OCTETS / 1024 / 1024} Mo`,
-      );
-    }
-    const typeMime = detecterTypeFichier(contenu);
-    if (!typeMime) {
-      throw new ErreurMetier(
-        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-        'TYPE_FICHIER_INVALIDE',
-        'Format non accepté : PDF, JPG ou PNG uniquement',
-      );
-    }
-
-    // Clé interne : ni le nom d'origine du fichier ni l'identité de l'étudiant n'y figurent.
-    const cle = `dossiers/${dossierId}/documents/${randomUUID()}.${EXTENSION_PAR_TYPE[typeMime]}`;
-    await this.stockage.deposer(cle, contenu, typeMime);
+    const { cle } = await this.fichiers.deposer(dossierId, contenu);
 
     let resultat: { id: string; notification: NotificationConseiller | null };
     try {
@@ -243,13 +223,12 @@ export class DocumentsService {
         if (DOSSIER_FIGE.includes(dossier.statut))
           throw refus('DOSSIER_CLOS', 'Ce dossier est clos');
 
-        const tete =
-          type === 'AUTRE'
-            ? null
-            : await tx.document.findFirst({
-                where: { dossierId, type, versionSuivante: null },
-                select: { id: true, statut: true, version: true, documentRequisId: true },
-              });
+        const tete = TYPES_DOCUMENT_MULTIPLES.includes(type)
+          ? null
+          : await tx.document.findFirst({
+              where: { dossierId, type, versionSuivante: null },
+              select: { id: true, statut: true, version: true, documentRequisId: true },
+            });
         if (tete && !STATUTS_ENVOI_POSSIBLE.includes(tete.statut)) {
           throw refus(
             'TRANSITION_INTERDITE',
@@ -260,7 +239,7 @@ export class DocumentsService {
         }
         const requisId =
           tete?.documentRequisId ??
-          (type !== 'AUTRE' && dossier.paysDestinationId
+          (!TYPES_DOCUMENT_MULTIPLES.includes(type) && dossier.paysDestinationId
             ? (
                 await tx.documentRequis.findUnique({
                   where: { paysId_type: { paysId: dossier.paysDestinationId, type } },
@@ -296,7 +275,7 @@ export class DocumentsService {
       });
     } catch (erreur) {
       // Le fichier déposé n'est référencé par rien : on le retire (échec de nettoyage sans conséquence).
-      await this.stockage.supprimer(cle).catch(() => undefined);
+      await this.fichiers.retirer(cle);
       throw erreur;
     }
 
@@ -520,20 +499,8 @@ export class DocumentsService {
 
   // ---------- Internes ----------
 
-  /** Verrouille la ligne du dossier : les envois et décisions d'un même dossier s'exécutent à la file. */
-  private async verrouiller(tx: Prisma.TransactionClient, dossierId: string) {
-    const [dossier] = await tx.$queryRaw<
-      {
-        statut: StatutDossier;
-        conseillerId: string | null;
-        paysDestinationId: string | null;
-        reference: string;
-      }[]
-    >`SELECT "statut", "conseillerId", "paysDestinationId", "reference" FROM "Dossier"
-      WHERE "id" = ${dossierId}::uuid FOR UPDATE`;
-    if (!dossier)
-      throw new ErreurMetier(HttpStatus.NOT_FOUND, 'INTROUVABLE', 'Dossier introuvable');
-    return dossier;
+  private verrouiller(tx: Prisma.TransactionClient, dossierId: string) {
+    return verrouillerDossier(tx, dossierId);
   }
 
   /** Un document du dossier, sinon 404 : un identifiant d'un autre dossier ne révèle rien. */

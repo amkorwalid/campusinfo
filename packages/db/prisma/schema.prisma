@@ -409,6 +409,7 @@ model Document {
   dossier             Dossier         @relation(fields: [dossierId], references: [id])
   documentRequisId    String?         @db.Uuid
   documentRequis      DocumentRequis? @relation(fields: [documentRequisId], references: [id])
+  reponseCandidature  Candidature?    @relation("ReponseUniversite")
 
   @@index([dossierId, type])
   @@index([documentRequisId])
@@ -420,15 +421,18 @@ model Document {
 // =====================================================================
 
 model Candidature {
-  id             String            @id @default(uuid(7)) @db.Uuid
-  statut         StatutCandidature @default(EN_PREPARATION)
-  offreChoisie   Boolean           @default(false)
-  dateSoumission DateTime?
-  dateReponse    DateTime?
-  dossierId      String            @db.Uuid
-  dossier        Dossier           @relation(fields: [dossierId], references: [id])
-  programmeId    String            @db.Uuid
-  programme      Programme         @relation(fields: [programmeId], references: [id])
+  id                String            @id @default(uuid(7)) @db.Uuid
+  statut            StatutCandidature @default(EN_PREPARATION)
+  offreChoisie      Boolean           @default(false)
+  dateSoumission    DateTime?
+  dateReponse       DateTime?
+  dossierId         String            @db.Uuid
+  dossier           Dossier           @relation(fields: [dossierId], references: [id])
+  programmeId       String            @db.Uuid
+  programme         Programme         @relation(fields: [programmeId], references: [id])
+  // ÉCART : réponse de l'université en pièce jointe (séquence « mise à jour d'une candidature »).
+  documentReponseId String?           @unique @db.Uuid
+  documentReponse   Document?         @relation("ReponseUniversite", fields: [documentReponseId], references: [id])
 
   visas Visa[]
 
@@ -494,6 +498,9 @@ model Prestation {
   id      String  @id @default(uuid(7)) @db.Uuid
   libelle String
   prix    Decimal @db.Decimal(12, 2)
+  // ÉCART : les prestations marquées « acompte » forment la facture d'acompte émise quand l'étudiant
+  // accepte les recommandations (diagramme d'états du dossier). Gérées par l'administrateur.
+  acompte Boolean @default(false)
 
   lignes LigneFacture[]
 }
@@ -516,6 +523,12 @@ model Facture {
 
   @@index([dossierId])
   @@index([statut])
+}
+
+/// ÉCART : absent du diagramme (phase 5). Dernier numéro de facture attribué par année : FAC-2026-0001…
+model CompteurNumeroFacture {
+  annee   Int @id
+  dernier Int
 }
 
 model LigneFacture {

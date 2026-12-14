@@ -101,11 +101,11 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 
 ## Phase 4 — Candidatures, visa, logement et accueil
 
-- [ ] Candidatures liées à un programme, statuts et réponse de l'université (pièce jointe)
-- [ ] Quand toutes les réponses sont reçues : CHOIX_OFFRE si au moins une acceptation, sinon REFUSE (séquence 7)
-- [ ] Choix de l'offre par l'étudiant, puis VISA_EN_COURS
-- [ ] Visa : tentatives multiples, étapes de la checklist visa, refus avec recours
-- [ ] Demandes de logement et d'accueil aéroport, traitées par le conseiller
+- [x] Candidatures liées à un programme, statuts et réponse de l'université (pièce jointe)
+- [x] Quand toutes les réponses sont reçues : CHOIX_OFFRE si au moins une acceptation, sinon REFUSE (séquence 7)
+- [x] Choix de l'offre par l'étudiant, puis VISA_EN_COURS
+- [x] Visa : tentatives multiples, étapes de la checklist visa, refus avec recours
+- [x] Demandes de logement et d'accueil aéroport, traitées par le conseiller
 
 **Terminé quand :** un dossier de démo peut aller de CANDIDATURES_EN_COURS à PREPARATION_DEPART par l'API.
 
