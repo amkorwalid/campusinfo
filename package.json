@@ -1,0 +1,27 @@
+{
+  "name": "campusinfo",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "dev": "pnpm build:packages && pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @campusinfo/db generate",
+    "db:migrate": "pnpm --filter @campusinfo/db migrate",
+    "db:deploy": "pnpm --filter @campusinfo/db migrate:deploy",
+    "db:seed": "pnpm --filter @campusinfo/db seed",
+    "db:reset": "pnpm --filter @campusinfo/db reset",
+    "db:studio": "pnpm --filter @campusinfo/db studio"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
+}

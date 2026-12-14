@@ -1,0 +1,10 @@
+{
+  // Vérification des types seulement (seed, tests, config), sans rien émettre.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "${configDir}"
+  },
+  "include": ["src", "prisma", "test", "prisma.config.ts", "vitest.config.mts"],
+  "exclude": []
+}

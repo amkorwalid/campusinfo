@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Client Prisma généré
+packages/db/src/generated/
+
+# Environnement : seul .env.example est versionné
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+*.log

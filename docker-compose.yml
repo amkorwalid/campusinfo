@@ -1,0 +1,95 @@
+# Infrastructure de développement local. Les applications tournent hors conteneur avec `pnpm dev`.
+# Les identifiants viennent du fichier .env à la racine (voir .env.example).
+# Tous les ports sont liés à 127.0.0.1 : rien n'est exposé sur le réseau.
+
+name: campusinfo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?voir .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?voir .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?voir .env.example}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Crée la base campusinfo_test au premier démarrage du volume
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Stockage objet compatible S3. MinIO ne publie plus d'images ; RustFS le remplace en local.
+  # Le code ne parle qu'à l'API S3 : changer de stockage ne touche que ce fichier.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    command: ['/data']
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?voir .env.example}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?voir .env.example}
+      RUSTFS_ADDRESS: ':9000'
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+    ports:
+      - '127.0.0.1:9000:9000' # API S3
+      - '127.0.0.1:9001:9001' # console web
+    volumes:
+      - storage-data:/data
+
+  # Crée le bucket privé des documents puis s'arrête. Aucune politique publique n'est posée.
+  storage-init:
+    image: amazon/aws-cli:2.43.7
+    depends_on:
+      storage:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: ${S3_REGION:-us-east-1}
+      BUCKET: ${S3_BUCKET:?voir .env.example}
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        set -e
+        S3="aws --endpoint-url http://storage:9000"
+        for i in $$(seq 1 30); do $$S3 s3api list-buckets > /dev/null 2>&1 && break; sleep 1; done
+        if $$S3 s3api head-bucket --bucket "$$BUCKET" > /dev/null 2>&1; then
+          echo "Bucket $$BUCKET déjà présent"
+        else
+          $$S3 s3api create-bucket --bucket "$$BUCKET"
+          echo "Bucket $$BUCKET créé"
+        fi
+    restart: 'no'
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # interface web
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:

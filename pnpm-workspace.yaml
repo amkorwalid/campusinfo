@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Paquets autorisés à exécuter leurs scripts d'installation (binaires natifs)
+allowBuilds:
+  '@prisma/engines': true
+  '@swc/core': true
+  esbuild: true
+  # Accélérateur natif facultatif de BullMQ : la version JavaScript suffit
+  msgpackr-extract: false
+  prisma: true

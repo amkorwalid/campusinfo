@@ -1,0 +1,3 @@
+{
+  "extends": "@campusinfo/config/tsconfig.library.json"
+}

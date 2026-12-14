@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: campusinfo
+          POSTGRES_PASSWORD: campusinfo_ci
+          POSTGRES_DB: campusinfo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campusinfo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      DATABASE_URL: postgresql://campusinfo:campusinfo_ci@localhost:5432/campusinfo
+      # Base des tests d'intégration : son nom doit finir par _test (garde-fou de global-setup)
+      DATABASE_URL_TEST: postgresql://campusinfo:campusinfo_ci@localhost:5432/campusinfo_test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Créer la base de test
+        run: psql "$DATABASE_URL" -c "CREATE DATABASE campusinfo_test"
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Types
+        run: pnpm typecheck
+
+      - name: La migration s'applique sur une base vide
+        run: pnpm db:deploy
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
