@@ -13,6 +13,7 @@
     "email:test": "tsx src/scripts/envoyer-email-test.ts"
   },
   "dependencies": {
+    "@campusinfo/db": "workspace:*",
     "@campusinfo/shared": "workspace:*",
     "bullmq": "6.7.14",
     "dotenv": "18.0.10",

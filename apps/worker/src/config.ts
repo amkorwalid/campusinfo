@@ -3,6 +3,7 @@ import { config as chargerEnv } from 'dotenv';
 import { z } from 'zod';
 
 const schema = z.object({
+  DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().int().positive(),

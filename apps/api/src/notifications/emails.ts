@@ -38,3 +38,43 @@ export const emailInvitation = (destinataire: string, prenom: string, lien: stri
     "Ce lien est valable 72 heures et ne sert qu'une fois." +
     SIGNATURE,
 });
+
+export const emailNouveauDocument = (
+  destinataire: string,
+  prenom: string,
+  referenceDossier: string,
+  lien: string,
+): JobEmail => ({
+  destinataire,
+  sujet: `Campus Info — nouveau document à valider (${referenceDossier})`,
+  texte:
+    `Bonjour ${prenom},\n\n` +
+    `Un étudiant a envoyé un document sur le dossier ${referenceDossier}. Il attend votre validation :\n\n${lien}` +
+    SIGNATURE,
+});
+
+export const emailDecisionDocument = (
+  destinataire: string,
+  prenom: string,
+  referenceDossier: string,
+  decision: { statut: 'VALIDE' | 'REJETE' | 'EN_ATTENTE'; motif?: string | null },
+  lien: string,
+): JobEmail => {
+  const corps =
+    decision.statut === 'VALIDE'
+      ? 'Un de vos documents a été validé.'
+      : decision.statut === 'REJETE'
+        ? `Un de vos documents a été refusé.\n\nMotif : ${decision.motif ?? ''}\n\nEnvoyez une nouvelle version depuis votre espace.`
+        : 'Votre conseiller vous demande de renvoyer une nouvelle version d’un de vos documents.';
+  return {
+    destinataire,
+    sujet: `Campus Info — votre dossier ${referenceDossier} : document ${
+      decision.statut === 'VALIDE'
+        ? 'validé'
+        : decision.statut === 'REJETE'
+          ? 'refusé'
+          : 'à renvoyer'
+    }`,
+    texte: `Bonjour ${prenom},\n\n${corps}\n\nVos documents : ${lien}` + SIGNATURE,
+  };
+};

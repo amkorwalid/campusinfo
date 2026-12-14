@@ -14,6 +14,8 @@ const schema = z.object({
   S3_SECRET_KEY: z.string().min(1),
   S3_BUCKET: z.string().min(1),
   S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+  // Chiffrement au repos des fichiers (SSE-S3), demandé à chaque dépôt. À ne désactiver qu'en local.
+  S3_CHIFFREMENT: z.stringbool().default(true),
   // Signe les jetons d'accès (JWT HS256) : au moins 32 caractères aléatoires, propre à chaque environnement.
   JWT_SECRET: z.string().min(32),
   // Nombre de reverse proxys devant l'API (Nginx en production : 1), pour lire la vraie IP du client.
