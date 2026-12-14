@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { lireSante } from '@/lib/sante';
 
 // Page provisoire de la phase 0 : vérifie que web, api et leurs dépendances communiquent.
@@ -19,6 +20,11 @@ export default async function Accueil() {
       <p className="intro">
         Plateforme d&apos;orientation étudiante — environnement de développement.
       </p>
+
+      <nav aria-label="Compte" className="navigation">
+        <Link href="/connexion">Se connecter</Link>
+        <Link href="/inscription">Créer un compte</Link>
+      </nav>
 
       <section aria-labelledby="titre-sante" className="carte">
         <h2 id="titre-sante">État des services</h2>

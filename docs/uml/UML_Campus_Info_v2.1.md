@@ -596,7 +596,7 @@ sequenceDiagram
     participant E as Service email
 
     V->>F: Remplit le formulaire et accepte la politique de données
-    F->>A: POST /auth/register
+    F->>A: POST /api/auth/inscription
     A->>A: Valide les champs et applique la limite de requêtes
     A->>DB: Recherche l'email
     alt Email déjà utilisé
@@ -615,7 +615,7 @@ sequenceDiagram
     end
 
     V->>F: Ouvre le lien d'activation
-    F->>A: POST /auth/activate avec le jeton
+    F->>A: POST /api/auth/activation avec le jeton
     A->>DB: Vérifie le jeton : existe, non utilisé, non expiré
     alt Jeton valide
         A->>DB: Compte ACTIF et jeton invalidé

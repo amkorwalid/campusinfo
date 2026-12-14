@@ -12,3 +12,5 @@ export const prismaClientOptions = (databaseUrl: string) => ({
 /** Crée un client Prisma. Chaque application garde une seule instance pour toute sa durée de vie. */
 export const createPrismaClient = (databaseUrl: string): PrismaClient =>
   new PrismaClient(prismaClientOptions(databaseUrl));
+
+export { prochaineReferenceDossier } from './reference-dossier.ts';

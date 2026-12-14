@@ -26,6 +26,21 @@ anglais et arabe (RTL) ensuite.
   Les index partiels (un dossier actif par étudiant, une offre choisie) sont dans le schéma (préversion
   `partialIndexes`).
 
+## Authentification et autorisation (apps/api/src/auth, apps/api/src/autorisation)
+
+- Sécurisé par défaut : `AuthentificationGuard` et `RolesGuard` sont globaux. Une route ouverte porte
+  `@Public()` ; une route réservée porte `@Roles(...)` (l'administrateur passe les routes `CONSEILLER`,
+  via `aLeRole` de packages/shared).
+- Toute route avec `:dossierId` porte `@UseGuards(AccesDossierGuard)` (404 inconnu, 403 refusé) ; une
+  liste se filtre dans le service selon le rôle (voir `DossierService.lister`).
+- Session : JWT d'accès 15 min (`JWT_SECRET`) + jeton de rafraîchissement 14 j tourné à chaque usage
+  (rejeu = famille révoquée), en cookies httpOnly `SameSite=Strict` posés par l'API ; le web ne les lit
+  jamais (`apps/web/src/lib/api.ts` rafraîchit une fois sur 401).
+- Jetons envoyés par email (activation, réinitialisation, invitation) : usage unique, empreinte SHA-256
+  en base, lien en fragment `#jeton=` vers une page web qui fait le POST.
+- Erreurs : `ErreurMetier` avec un `code` de `CodeErreur` (packages/shared) que le web traduit.
+- Corps de requête validés par `valider(schemaZod, corps)` : le 400 nomme les champs, jamais les valeurs.
+
 ## Règles non négociables
 
 - PAS de paiement en ligne. L'administrateur enregistre les paiements reçus (espèces ou virement).
@@ -40,6 +55,9 @@ anglais et arabe (RTL) ensuite.
 - Démarrage : `cp .env.example .env` · `docker compose up -d` · `pnpm install` · `pnpm db:deploy` · `pnpm db:seed` · `pnpm dev`
 - Vérifications : `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm format`
 - Un seul fichier de test : `pnpm --filter @campusinfo/api exec vitest run src/sante/sante.controller.test.ts`
+- Tests de l'api : projet `unit` (`src/`, sans base) et `integration` (`test/`, API complète sur
+  `campusinfo_test` + Redis, file d'emails remplacée par un faux) :
+  `pnpm --filter @campusinfo/api exec vitest run --project integration test/acces.test.ts`
 - Tests de packages/db : projet `unit` sans base, projet `integration` sur `campusinfo_test`
   (vidée puis migrée à chaque lancement) : `pnpm --filter @campusinfo/db exec vitest run --project unit`
 - Schéma : modifier `schema.prisma` puis `pnpm db:migrate` (nouvelle migration) ; `pnpm db:studio` pour explorer.

@@ -31,12 +31,23 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Limite de tentatives de connexion (tests d'intégration de l'api)
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     env:
       NEXT_TELEMETRY_DISABLED: 1
       DATABASE_URL: postgresql://campusinfo:campusinfo_ci@localhost:5432/campusinfo
       # Base des tests d'intégration : son nom doit finir par _test (garde-fou de global-setup)
       DATABASE_URL_TEST: postgresql://campusinfo:campusinfo_ci@localhost:5432/campusinfo_test
+      REDIS_URL: redis://localhost:6379
 
     steps:
       - uses: actions/checkout@v7

@@ -14,6 +14,10 @@ const schema = z.object({
   S3_SECRET_KEY: z.string().min(1),
   S3_BUCKET: z.string().min(1),
   S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+  // Signe les jetons d'accès (JWT HS256) : au moins 32 caractères aléatoires, propre à chaque environnement.
+  JWT_SECRET: z.string().min(32),
+  // Nombre de reverse proxys devant l'API (Nginx en production : 1), pour lire la vraie IP du client.
+  API_TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 export type Config = z.infer<typeof schema>;

@@ -151,6 +151,13 @@ enum TypeFacture {
   AUTRE
 }
 
+// ÉCART : ajout (phase 1), jetons envoyés par email : activation, réinitialisation, invitation de l'équipe.
+enum TypeJeton {
+  ACTIVATION
+  REINITIALISATION
+  INVITATION
+}
+
 // =====================================================================
 // Utilisateurs
 // Héritage : Utilisateur + `role` (discriminant), profils Etudiant / Conseiller dont la clé
@@ -176,6 +183,40 @@ model Utilisateur {
   messages             Message[]
   notifications        Notification[]
   journalAudit         JournalAudit[]
+  jetons               JetonCompte[]
+  sessions             SessionUtilisateur[]
+}
+
+/// ÉCART : absent du diagramme (phase 1). Jeton à usage unique envoyé par email.
+/// Seule son empreinte SHA-256 est stockée : le jeton lui-même n'existe que dans l'email.
+model JetonCompte {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  type            TypeJeton
+  empreinte       String      @unique
+  dateCreation    DateTime    @default(now())
+  dateExpiration  DateTime
+  dateUtilisation DateTime? // non null : jeton consommé
+  utilisateurId   String      @db.Uuid
+  utilisateur     Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId, type])
+}
+
+/// ÉCART : absent du diagramme (phase 1). Session = jeton de rafraîchissement, stocké par son empreinte.
+/// Chaque rafraîchissement révoque la session et en crée une de la même famille ; présenter un jeton
+/// déjà révoqué (rejeu) révoque toute la famille.
+model SessionUtilisateur {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  empreinte      String      @unique
+  famille        String      @db.Uuid
+  dateCreation   DateTime    @default(now())
+  dateExpiration DateTime
+  dateRevocation DateTime?
+  utilisateurId  String      @db.Uuid
+  utilisateur    Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId])
+  @@index([famille])
 }
 
 model Etudiant {
@@ -299,6 +340,13 @@ model Dossier {
   @@index([etudiantId])
   @@index([conseillerId, statut])
   @@index([statut])
+}
+
+/// ÉCART : absent du diagramme (phase 1). Dernier numéro de dossier attribué par année :
+/// références CI-2026-0001, CI-2026-0002… (voir src/reference-dossier.ts).
+model CompteurReferenceDossier {
+  annee   Int @id
+  dernier Int
 }
 
 model HistoriqueStatut {

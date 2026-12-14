@@ -12,6 +12,7 @@ import { config } from 'dotenv';
 import {
   createPrismaClient,
   Prisma,
+  prochaineReferenceDossier,
   type PrismaClient,
   type StatutDossier,
   type TypeDocument,
@@ -224,7 +225,8 @@ export async function seed(prisma: PrismaClient, motDePasse: string): Promise<vo
     const archive = statutFinal === 'ARCHIVE';
     const dossier = await prisma.dossier.create({
       data: {
-        reference: `CI-2026-${String(i + 1).padStart(4, '0')}`,
+        // Même compteur que l'inscription : la première inscription après le seed ne collisionne pas.
+        reference: await prochaineReferenceDossier(prisma, new Date(maintenant)),
         statut: statutFinal,
         anneeAcademique: archive ? '2025-2026' : '2026-2027',
         dateOuverture: dateEtape('PROSPECT'),
