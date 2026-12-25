@@ -1,6 +1,6 @@
 // Règles du parcours après la collecte des documents : candidatures, visa, logement et accueil.
 // Chaque statut a son petit graphe de transitions ; l'api les applique avant toute écriture (422 sinon).
-import { StatutCandidature, StatutDemande, StatutVisa } from './enums.ts';
+import { StatutCandidature, StatutDemande, StatutRendezVous, StatutVisa } from './enums.ts';
 
 const graphe = <S extends string>(table: Readonly<Record<S, readonly S[]>>) => ({
   cibles: (depuis: S): readonly S[] => table[depuis],
@@ -57,3 +57,12 @@ const demande = graphe<StatutDemande>({
 });
 export const ciblesDemande = demande.cibles;
 export const estTransitionDemandeAutorisee = demande.autorisee;
+
+const rendezVous = graphe<StatutRendezVous>({
+  DEMANDE: [StatutRendezVous.CONFIRME, StatutRendezVous.ANNULE],
+  CONFIRME: [StatutRendezVous.HONORE, StatutRendezVous.ABSENT, StatutRendezVous.ANNULE],
+  HONORE: [],
+  ANNULE: [],
+  ABSENT: [],
+});
+export const estTransitionRendezVousAutorisee = rendezVous.autorisee;

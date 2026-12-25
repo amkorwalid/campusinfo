@@ -242,6 +242,21 @@ export class DossierService {
         data: { conseillerId },
         select: SELECTION,
       });
+      // Bilan déjà soumis en attendant un conseiller : l'assignation lance l'étape des recommandations.
+      if (verrou.statut === 'BILAN_EN_COURS') {
+        const bilan = await tx.bilanOrientation.findUnique({ where: { dossierId } });
+        if (bilan?.dateSoumission) {
+          await this.changerStatut(
+            {
+              dossierId,
+              vers: 'RECOMMANDATIONS_PROPOSEES',
+              auteurId: acteur.id,
+              motif: 'Conseiller assigné',
+            },
+            tx,
+          );
+        }
+      }
       await tx.journalAudit.create({
         data: {
           action: verrou.conseillerId ? 'DOSSIER_REASSIGNE' : 'DOSSIER_ASSIGNE',

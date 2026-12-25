@@ -19,6 +19,7 @@ export const REGLES = {
   connexionIp: { nom: 'connexion:ip', max: 20, fenetreMs: 15 * MINUTE },
   inscription: { nom: 'inscription:ip', max: 10, fenetreMs: 60 * MINUTE },
   renvoiActivation: { nom: 'renvoi-activation:ip', max: 10, fenetreMs: 60 * MINUTE },
+  demandeRendezVous: { nom: 'rendez-vous:ip', max: 5, fenetreMs: 60 * MINUTE },
   motDePasseOublie: { nom: 'mot-de-passe-oublie:ip', max: 10, fenetreMs: 60 * MINUTE },
 } as const satisfies Record<string, Regle>;
 

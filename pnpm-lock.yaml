@@ -148,6 +148,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1189.0
+        version: 3.1189.0
       '@campusinfo/db':
         specifier: workspace:*
         version: link:../../packages/db

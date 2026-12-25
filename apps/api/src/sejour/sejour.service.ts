@@ -5,13 +5,11 @@ import {
   type StatutDemande,
   type StatutDossier,
 } from '@campusinfo/shared';
-import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { ErreurMetier } from '../commun/erreurs.ts';
-import { CONFIG, type Config } from '../config/config.ts';
 import { exigerStatutDossier, verrouillerDossier } from '../dossiers/verrou.ts';
 import { PrismaService } from '../infra/prisma.service.ts';
-import { emailMiseAJourDossier } from '../notifications/emails.ts';
-import { FILE_EMAILS, type FileEmails, planifierEmail } from '../notifications/file-emails.ts';
+import { NotificationsService } from '../notifications/notifications.service.ts';
 
 /** Logement et accueil se demandent une fois l'offre choisie, jusqu'au départ. */
 const STATUTS_DEMANDE: readonly StatutDossier[] = [
@@ -51,12 +49,9 @@ const introuvable = (nom: string) =>
 /** Demandes de logement et d'accueil à l'aéroport : posées par l'étudiant, traitées par le conseiller. */
 @Injectable()
 export class SejourService {
-  private readonly logger = new Logger('Sejour');
-
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(FILE_EMAILS) private readonly emails: FileEmails,
-    @Inject(CONFIG) private readonly config: Config,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async lireLogement(dossierId: string) {
@@ -209,29 +204,18 @@ export class SejourService {
 
   private async prevenirEtudiant(
     dossierId: string,
-    reference: string,
+    _reference: string,
     objet: string,
     statut: StatutDemande,
     acteur: Acteur,
   ) {
     if (acteur.role === 'ETUDIANT') return; // il connaît sa propre action
-    const dossier = await this.prisma.dossier.findUnique({
-      where: { id: dossierId },
-      select: { etudiant: { select: { utilisateur: { select: { email: true, prenom: true } } } } },
+    await this.notifications.notifierEtudiant(dossierId, {
+      type: 'STATUT_DOSSIER',
+      nomJob: 'sejour-mise-a-jour',
+      message: `${objet} : ${MESSAGES[statut]}`,
+      sujetEmail: 'Campus Info — logement et accueil',
+      lien: '/etudiant/logement',
     });
-    const etudiant = dossier?.etudiant.utilisateur;
-    if (!etudiant) return;
-    await planifierEmail(
-      this.emails,
-      this.logger,
-      'sejour-mise-a-jour',
-      emailMiseAJourDossier(
-        etudiant.email,
-        etudiant.prenom,
-        reference,
-        `${objet} : ${MESSAGES[statut]}`,
-        `${this.config.WEB_URL}/etudiant/logement`,
-      ),
-    );
   }
 }
