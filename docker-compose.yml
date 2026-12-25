@@ -1,4 +1,5 @@
-# Infrastructure de développement local. Les applications tournent hors conteneur avec `pnpm dev`.
+# Infrastructure de développement local. Par défaut, les applications tournent hors conteneur avec
+# `pnpm dev`. Le profil « app » les lance aussi en conteneurs (`make up`, voir le Dockerfile).
 # Les identifiants viennent du fichier .env à la racine (voir .env.example).
 # Tous les ports sont liés à 127.0.0.1 : rien n'est exposé sur le réseau.
 
@@ -90,6 +91,73 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # ---- Applications (profil « app » : docker compose --profile app up -d --build) ----
+  # Mêmes identifiants que le reste (.env) ; seules les adresses changent : les services se joignent
+  # par leur nom dans le réseau Compose. Les ports restent liés à 127.0.0.1.
+
+  # Applique les migrations puis s'arrête. Les autres services attendent qu'elle ait réussi.
+  migrate:
+    profiles: [app]
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    profiles: [app]
+    build: { context: ., target: api }
+    env_file: .env
+    environment: &env-services
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://storage:9000
+      # Les URL signées sont ouvertes par le navigateur : adresse publique du stockage
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    ports:
+      - '127.0.0.1:3001:3001'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/sante').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  worker:
+    profiles: [app]
+    build: { context: ., target: worker }
+    env_file: .env
+    environment: *env-services
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      target: web
+      args:
+        # Figée dans le JavaScript du navigateur : l'adresse de l'API vue depuis le navigateur
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
+    env_file: .env
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      api: { condition: service_healthy }
 
 volumes:
   postgres-data:
