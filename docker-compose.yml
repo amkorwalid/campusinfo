@@ -45,6 +45,8 @@ services:
       RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?voir .env.example}
       RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?voir .env.example}
       RUSTFS_ADDRESS: ':9000'
+      # Clé maîtresse du chiffrement côté serveur (SSE-S3) : les fichiers sont chiffrés au repos.
+      RUSTFS_SSE_S3_MASTER_KEY: ${S3_SSE_MASTER_KEY:?voir .env.example}
       RUSTFS_CONSOLE_ENABLE: 'true'
       RUSTFS_CONSOLE_ADDRESS: ':9001'
     ports:

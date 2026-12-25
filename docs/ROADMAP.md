@@ -86,14 +86,14 @@ Les phases 5 et 6 peuvent avancer en parallèle de la phase 4.
 
 **Objectif :** l'étudiant envoie ses pièces, le conseiller les valide.
 
-- [ ] Catalogue : pays, universités, programmes, documents requis par pays (avec durée de validité)
-- [ ] Checklist générée pour le dossier à partir de la destination choisie
-- [ ] Envoi de fichier : contrôle du type réel et de la taille, stockage chiffré sous une clé interne (séquence 9)
-- [ ] Versions : chaque nouvel envoi crée une version, les anciennes sont conservées
-- [ ] Consultation par URL signée de 5 minutes, consultation journalisée
-- [ ] Validation ou refus ; motif obligatoire au refus
-- [ ] Statut EXPIRE quand la date d'expiration est dépassée (tâche planifiée quotidienne)
-- [ ] Quand tous les documents requis sont validés : dossier → CANDIDATURES_EN_COURS
+- [x] Catalogue : pays, universités, programmes, documents requis par pays (avec durée de validité)
+- [x] Checklist générée pour le dossier à partir de la destination choisie
+- [x] Envoi de fichier : contrôle du type réel et de la taille, stockage chiffré sous une clé interne (séquence 9)
+- [x] Versions : chaque nouvel envoi crée une version, les anciennes sont conservées
+- [x] Consultation par URL signée de 5 minutes, consultation journalisée
+- [x] Validation ou refus ; motif obligatoire au refus
+- [x] Statut EXPIRE quand la date d'expiration est dépassée (tâche planifiée quotidienne)
+- [x] Quand tous les documents requis sont validés : dossier → CANDIDATURES_EN_COURS
 
 **Terminé quand :** un fichier n'est jamais accessible sans URL signée, et le passage automatique du dossier est testé.
 

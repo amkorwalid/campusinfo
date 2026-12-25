@@ -54,3 +54,20 @@ export const planifierEmailAvecJeton = async (
     logger.error(`Email « ${nom} » non placé dans la file : ${(erreur as Error).message}`);
   }
 };
+
+/**
+ * Place un email sans jeton (notification d'un événement du dossier). Si Redis ne répond pas,
+ * l'événement qui l'a provoqué a déjà eu lieu : on journalise sans donnée personnelle et la requête réussit.
+ */
+export const planifierEmail = async (
+  file: FileEmails,
+  logger: Logger,
+  nom: string,
+  job: JobEmail,
+): Promise<void> => {
+  try {
+    await file.planifier(nom, job);
+  } catch (erreur) {
+    logger.error(`Email « ${nom} » non placé dans la file : ${(erreur as Error).message}`);
+  }
+};

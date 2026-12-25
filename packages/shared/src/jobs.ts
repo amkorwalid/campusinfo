@@ -3,6 +3,12 @@
 
 export const FILES = {
   EMAILS: 'emails',
+  /** Tâches récurrentes (expiration des documents…), déclenchées par le worker lui-même. */
+  PLANIFIEES: 'planifiees',
+} as const;
+
+export const TACHES_PLANIFIEES = {
+  EXPIRATION_DOCUMENTS: 'expirer-documents',
 } as const;
 
 export interface JobEmail {
