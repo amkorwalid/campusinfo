@@ -53,6 +53,60 @@ const visiter = async (page, chemin, titre) => {
 };
 
 try {
+  // ---------- Visiteur (site public) ----------
+  {
+    const { contexte, page } = await nouveauContexte();
+    etape = 'site public';
+    await page.goto(`${WEB}/`);
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    assert.match(await page.title(), /Campus Info/);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'fr');
+    await page.getByRole('heading', { level: 2, name: 'Nos destinations' }).waitFor();
+    await page.getByRole('heading', { level: 2, name: 'Comment ça marche' }).waitFor();
+    ok('visiteur : la page d’accueil affiche titre, étapes et destinations');
+
+    etape = 'page destination';
+    await page
+      .getByRole('link', { name: /Voir la destination/ })
+      .first()
+      .click();
+    await page.getByRole('heading', { level: 2, name: 'Universités' }).waitFor();
+    ok('visiteur : une page par destination, alimentée par le catalogue');
+
+    etape = 'formulaire de rappel';
+    await page.goto(`${WEB}/#rappel`);
+    await page.getByLabel('Nom et prénom').fill('Visiteur E2E');
+    await page.getByLabel('Téléphone').fill('+212 600 00 00 00');
+    const date = new Date(Date.now() + 5 * 86_400_000);
+    date.setHours(10, 0, 0, 0);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 16);
+    await page.getByLabel('Date et heure souhaitées').fill(local);
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
+    // Sans consentement, le navigateur bloque l'envoi : aucun message de succès.
+    assert.equal(await page.getByText('Merci ! Votre demande est enregistrée').count(), 0);
+    await page.getByLabel(/J’accepte que Campus Info/).check();
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click();
+    await page.getByText('Merci ! Votre demande est enregistrée').waitFor({ timeout: 10000 });
+    ok('visiteur : le rappel exige le consentement puis est enregistré');
+
+    etape = 'confidentialité';
+    await page.goto(`${WEB}/confidentialite`);
+    await page.getByRole('heading', { level: 2, name: 'Politique de confidentialité' }).waitFor();
+    for (const chemin of ['/robots.txt', '/sitemap.xml']) {
+      const r = await page.request.get(`${WEB}${chemin}`);
+      assert.equal(r.status(), 200, chemin);
+    }
+    ok('visiteur : politique de confidentialité, robots.txt et plan du site');
+
+    etape = 'espaces protégés';
+    await page.goto(`${WEB}/etudiant`);
+    await page.waitForURL(`${WEB}/connexion`, { timeout: 10000 });
+    ok('visiteur : un espace protégé renvoie vers la connexion');
+    await contexte.close();
+  }
+
   // ---------- Étudiant ----------
   {
     const { contexte, page } = await nouveauContexte();
@@ -204,12 +258,13 @@ try {
       ['/admin/utilisateurs', 'Utilisateurs'],
       ['/admin/catalogue', 'Catalogue'],
       ['/admin/tarifs', 'Tarifs et factures'],
+      ['/admin/site', 'Contenu du site'],
       ['/admin/audit', 'Journal d’audit'],
       ['/admin/jobs', 'Envois en échec'],
     ]) {
       await visiter(page, chemin, titre);
     }
-    ok('administrateur : pilotage et 6 écrans de gestion sans erreur');
+    ok('administrateur : pilotage et 7 écrans de gestion sans erreur');
 
     // Désactivation d'un compte puis réactivation, depuis l'écran Utilisateurs.
     etape = 'utilisateurs';

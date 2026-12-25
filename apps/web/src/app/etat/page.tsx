@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { lireSante } from '@/lib/sante';
 
-// Page provisoire de la phase 0 : vérifie que web, api et leurs dépendances communiquent.
-// Le site public et les espaces arrivent aux phases 7 et 8.
+// État des services : vérifie que web, api et leurs dépendances communiquent (outil d'exploitation).
 export const dynamic = 'force-dynamic';
 
 const LIBELLES = {
@@ -17,9 +16,7 @@ export default async function Accueil() {
   return (
     <main className="conteneur">
       <h1>Campus Info</h1>
-      <p className="intro">
-        Plateforme d&apos;orientation étudiante — environnement de développement.
-      </p>
+      <p className="intro">Plateforme d&apos;orientation étudiante — état des services.</p>
 
       <nav aria-label="Compte" className="navigation">
         <Link href="/connexion">Se connecter</Link>
