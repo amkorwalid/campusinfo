@@ -18,4 +18,18 @@ describe('StockageS3.urlSignee', () => {
     expect(url.searchParams.get('X-Amz-Expires')).toBe('300');
     expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
   });
+
+  it("signe avec l'adresse publique quand elle est définie", async () => {
+    const publique = {
+      ...config,
+      S3_PUBLIC_ENDPOINT: 'http://localhost:9000',
+      S3_REGION: 'us-east-1',
+      S3_FORCE_PATH_STYLE: true,
+      S3_ACCESS_KEY: 'cle',
+      S3_SECRET_KEY: 'secret',
+    } as Config;
+    const url = new URL(await new StockageS3(s3, publique).urlSignee('dossiers/d1/doc.pdf'));
+    expect(url.origin).toBe('http://localhost:9000');
+    expect(url.pathname).toBe('/documents/dossiers/d1/doc.pdf');
+  });
 });

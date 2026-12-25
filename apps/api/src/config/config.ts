@@ -9,6 +9,9 @@ const schema = z.object({
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   S3_ENDPOINT: z.url(),
+  // Adresse du stockage vue par le navigateur, pour les URL signées. Utile seulement quand l'API
+  // joint le stockage par un nom interne (conteneurs : http://storage:9000). Vide : S3_ENDPOINT.
+  S3_PUBLIC_ENDPOINT: z.preprocess((v) => (v === '' ? undefined : v), z.url().optional()),
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),

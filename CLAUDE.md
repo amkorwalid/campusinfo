@@ -73,6 +73,11 @@ anglais et arabe (RTL) ensuite.
 
 ## Commandes
 
+- `make up` lance tout en conteneurs, api, worker et web compris (`Dockerfile` multi-cibles + profil `app` de
+  docker-compose.yml ; ports 3000/3001 : arrêter `pnpm dev` avant). `make infra` ne lance que les services, pour
+  `make dev`.
+- `make help` liste les raccourcis du `Makefile` (`make setup`, `make dev`, `make check`, `make test-api FILE=...`).
+
 - Démarrage : `cp .env.example .env` · `docker compose up -d` · `pnpm install` · `pnpm db:deploy` · `pnpm db:seed` · `pnpm dev`
 - Vérifications : `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm format`
 - Un seul fichier de test : `pnpm --filter @campusinfo/api exec vitest run src/sante/sante.controller.test.ts`
