@@ -1,16 +1,35 @@
-/* Couleurs du logo (ROADMAP, phase 7). Le système de design complet arrive en phase 7. */
+/*
+ * Système de design Campus Info.
+ * Couleurs du logo : bleu #1F6FB2 / #3A8FCD, orange #F39200. Le bleu foncé (#1F6FB2) tient 4,5:1 sur blanc ;
+ * l'orange sert aux accents et aux fonds (texte sombre dessus), jamais en texte sur fond clair.
+ */
 :root {
   --bleu: #1f6fb2;
+  --bleu-fonce: #174f80;
   --bleu-clair: #3a8fcd;
+  --bleu-pale: #e8f2fa;
   --orange: #f39200;
+  --orange-pale: #fff3df;
   --texte: #1e293b;
-  --fond: #f8fafc;
-  --succes: #15803d;
+  --texte-doux: #475569;
+  --fond: #f4f7fa;
+  --surface: #ffffff;
+  --bordure: #d5dde6;
+  --succes: #166534;
+  --succes-pale: #e3f5e8;
   --erreur: #b91c1c;
+  --erreur-pale: #fdeaea;
+  --attention-texte: #8a4b00;
+  --rayon: 0.75rem;
+  --ombre: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -26,48 +45,364 @@ body {
   line-height: 1.5;
 }
 
-.conteneur {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1.5rem;
+h1 {
+  color: var(--bleu-fonce);
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
 }
 
-h1 {
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+a {
   color: var(--bleu);
-  margin-bottom: 0.25rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Pages simples (connexion, inscription…) ---------- */
+.conteneur {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
 }
 
 .intro {
-  margin-top: 0;
+  margin: 0.25rem 0 0;
   border-left: 4px solid var(--orange);
   padding-left: 0.75rem;
+  color: var(--texte-doux);
 }
 
-.carte {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  padding: 1rem 1.5rem;
+.navigation {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.carte ul {
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 0.5rem;
+}
+
+/* ---------- Coque applicative ---------- */
+.lien-evitement {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+
+.lien-evitement:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 3px solid var(--orange);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.marque {
+  font-weight: 800;
+  font-size: 1.2rem;
+  text-decoration: none;
+  color: var(--bleu-fonce);
+}
+
+.marque span {
+  color: var(--bleu-clair);
+}
+
+.nav {
+  flex: 1 1 auto;
+}
+
+.nav ul {
+  display: flex;
+  gap: 0.25rem;
   list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  display: block;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--texte);
+  font-weight: 500;
+}
+
+.nav a:hover {
+  background: var(--bleu-pale);
+}
+
+.nav a[aria-current='page'] {
+  background: var(--bleu);
+  color: #fff;
+}
+
+.bouton.menu-bouton {
+  display: none;
+  margin-left: auto;
+}
+
+.barre-utilisateur {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.utilisateur {
+  display: grid;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--texte);
+  text-align: right;
+}
+
+.utilisateur small {
+  color: var(--texte-doux);
+}
+
+.cloche {
+  position: relative;
+  text-decoration: none;
+  font-size: 1.25rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.cloche-nb {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.35rem;
+  min-width: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #1e293b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.contenu {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+  outline: none;
+}
+
+.page-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.grille {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+
+.grille-stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  margin-bottom: 1rem;
+}
+
+.pile {
+  display: grid;
+  gap: 1rem;
+}
+
+.ligne {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ligne-espacee {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+/* ---------- Cartes, statistiques ---------- */
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--ombre);
+}
+
+.carte-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.carte-entete h2 {
+  margin: 0;
+}
+
+.carte-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-top: 4px solid var(--bleu-clair);
+  border-radius: var(--rayon);
+  padding: 0.75rem 1rem;
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--bleu-fonce);
+  line-height: 1.2;
+}
+
+.stat span {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+.stat-attention {
+  border-top-color: var(--orange);
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
   padding: 0;
 }
 
-.etat-ok {
+.liste > li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.liste > li:first-child {
+  border-top: 0;
+}
+
+.vide,
+.chargement {
+  color: var(--texte-doux);
+  margin: 0.5rem 0;
+}
+
+.aide {
+  color: var(--texte-doux);
+}
+
+/* ---------- Badges (texte + couleur) ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge-neutre {
+  background: #eef1f5;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.badge-info {
+  background: var(--bleu-pale);
+  color: var(--bleu-fonce);
+  border-color: #b9d6ee;
+}
+
+.badge-succes {
+  background: var(--succes-pale);
   color: var(--succes);
+  border-color: #b4e0c0;
 }
 
-.etat-erreur {
+.badge-attention {
+  background: var(--orange-pale);
+  color: var(--attention-texte);
+  border-color: #f6d29b;
+}
+
+.badge-erreur {
+  background: var(--erreur-pale);
   color: var(--erreur);
+  border-color: #f3b9b9;
 }
 
-/* Formulaires provisoires de la phase 1 */
+/* ---------- Formulaires et boutons ---------- */
 .formulaire {
   display: grid;
   gap: 1rem;
-  margin: 1.5rem 0;
+  margin: 1rem 0;
 }
 
 .champ {
@@ -79,15 +414,24 @@ h1 {
   font-weight: 600;
 }
 
-.champ input {
+input,
+select,
+textarea {
   font: inherit;
+  color: var(--texte);
   padding: 0.5rem 0.75rem;
-  border: 1px solid #94a3b8;
+  border: 1px solid #8a99ab;
   border-radius: 0.5rem;
+  background: #fff;
+  min-height: 2.5rem;
+  max-width: 100%;
 }
 
-.aide {
-  color: #475569;
+input[type='checkbox'],
+input[type='radio'] {
+  min-height: 0;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .case {
@@ -100,16 +444,63 @@ h1 {
   margin-top: 0.3rem;
 }
 
-button {
+.formulaire-ligne {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+button,
+.bouton {
   font: inherit;
   font-weight: 600;
+  display: inline-block;
   justify-self: start;
-  padding: 0.5rem 1.25rem;
-  border: 0;
+  padding: 0.5rem 1.1rem;
+  min-height: 2.5rem;
+  border: 1px solid transparent;
   border-radius: 0.5rem;
   background: var(--bleu);
   color: #fff;
   cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+button:hover,
+.bouton:hover {
+  background: var(--bleu-fonce);
+}
+
+.bouton-secondaire {
+  background: var(--surface);
+  color: var(--bleu-fonce);
+  border-color: var(--bleu);
+}
+
+.bouton-secondaire:hover {
+  background: var(--bleu-pale);
+}
+
+.bouton-danger {
+  background: var(--erreur);
+}
+
+.bouton-danger:hover {
+  background: #8f1414;
+}
+
+.bouton-lien {
+  background: none;
+  color: var(--bleu);
+  padding: 0.25rem 0.4rem;
+  min-height: 0;
+  text-decoration: underline;
+}
+
+.bouton-lien:hover {
+  background: var(--bleu-pale);
 }
 
 button:disabled {
@@ -117,32 +508,271 @@ button:disabled {
   cursor: progress;
 }
 
-:focus-visible {
-  outline: 3px solid var(--orange);
-  outline-offset: 2px;
+/* ---------- Messages ---------- */
+.message,
+.alerte {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
 }
 
-a {
-  color: var(--bleu);
-}
-
-.message-erreur {
+.message-erreur,
+.alerte-erreur {
   color: var(--erreur);
+  background: var(--erreur-pale);
 }
 
-.message-succes {
+.message-succes,
+.alerte-succes {
+  color: var(--succes);
+  background: var(--succes-pale);
+}
+
+.alerte-info {
+  color: var(--bleu-fonce);
+  background: var(--bleu-pale);
+}
+
+/* ---------- Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+
+th {
+  background: var(--bleu-pale);
+  color: var(--bleu-fonce);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Étapes du parcours ---------- */
+.parcours {
+  list-style: none;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  flex-wrap: wrap;
+}
+
+.parcours li {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #334155;
+  font-size: 0.82rem;
+}
+
+.parcours li[aria-current='step'] {
+  background: var(--bleu);
+  color: #fff;
+  font-weight: 700;
+}
+
+.parcours li.fait {
+  background: var(--succes-pale);
   color: var(--succes);
 }
 
-dt {
-  font-weight: 600;
+/* ---------- Messagerie ---------- */
+.fil {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: 0.25rem;
 }
 
-dd {
-  margin: 0 0 0.5rem;
+.bulle {
+  max-width: min(85%, 34rem);
+  padding: 0.55rem 0.85rem;
+  border-radius: 1rem;
+  background: #eef1f5;
+  justify-self: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.navigation {
+.bulle.moi {
+  background: var(--bleu);
+  color: #fff;
+  justify-self: end;
+}
+
+.bulle small {
+  display: block;
+  opacity: 0.85;
+  margin-top: 0.15rem;
+}
+
+/* ---------- Adaptation téléphone ---------- */
+@media (max-width: 52rem) {
+  .bouton.menu-bouton {
+    display: inline-block;
+  }
+
+  .nav {
+    display: none;
+    flex-basis: 100%;
+    order: 5;
+  }
+
+  .nav.ouvert {
+    display: block;
+  }
+
+  .nav ul {
+    flex-direction: column;
+  }
+
+  .nav a {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .barre-utilisateur {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+    order: 6;
+  }
+
+  .contenu {
+    padding: 1rem 0.9rem 3rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .formulaire-ligne > * {
+    flex: 1 1 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  button,
+  .bouton {
+    min-height: 2.75rem;
+  }
+}
+
+/* ---------- Onglets (fiche dossier) ---------- */
+.onglets {
   display: flex;
-  gap: 1rem;
+  gap: 0.25rem;
+  overflow-x: auto;
+  margin: 1rem 0 0;
+  border-bottom: 2px solid var(--bordure);
+}
+
+.onglet {
+  background: none;
+  color: var(--texte);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  white-space: nowrap;
+  margin-bottom: -2px;
+}
+
+.onglet:hover {
+  background: var(--bleu-pale);
+}
+
+.onglet.actif {
+  color: var(--bleu-fonce);
+  border-bottom-color: var(--orange);
+  background: var(--surface);
+}
+
+.panneau {
+  padding-top: 1rem;
+}
+
+fieldset {
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0.4rem;
+}
+
+details {
+  margin: 0.5rem 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--bleu-fonce);
+}
+
+/* ---------- Barres de pilotage ---------- */
+.barres {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.barres li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 40%) 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.barres-piste {
+  background: #eef1f5;
+  border-radius: 999px;
+  height: 0.7rem;
+  overflow: hidden;
+}
+
+.barres-barre {
+  display: block;
+  height: 100%;
+  background: var(--bleu);
+  border-radius: 999px;
+}
+
+.barres-valeur {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
 }

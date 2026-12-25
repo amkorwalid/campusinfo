@@ -27,6 +27,12 @@ export const schemaCompteEquipe = z.object({
   specialite: z.string().trim().max(100).optional(),
 });
 
+export const schemaFiltreUtilisateurs = z.object({
+  role: z.enum(['ETUDIANT', 'CONSEILLER', 'ADMINISTRATEUR']).optional(),
+  recherche: z.string().trim().max(100).optional(),
+});
+export const schemaStatutCompte = z.object({ statutCompte: z.enum(['ACTIF', 'DESACTIVE']) });
+
 const emailDejaUtilise = () =>
   new ErreurMetier(
     HttpStatus.CONFLICT,
@@ -114,5 +120,92 @@ export class UtilisateursService {
       ),
     );
     return utilisateur;
+  }
+
+  /** Liste des comptes (administrateur) : jamais le hash du mot de passe. */
+  lister(filtre: z.output<typeof schemaFiltreUtilisateurs>) {
+    const q = filtre.recherche;
+    return this.prisma.utilisateur.findMany({
+      where: {
+        ...(filtre.role ? { role: filtre.role } : {}),
+        ...(q
+          ? {
+              OR: [
+                { nom: { contains: q, mode: 'insensitive' } },
+                { prenom: { contains: q, mode: 'insensitive' } },
+                { email: { contains: q, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ role: 'asc' }, { nom: 'asc' }, { id: 'asc' }],
+      take: 500,
+      select: {
+        id: true,
+        prenom: true,
+        nom: true,
+        email: true,
+        telephone: true,
+        role: true,
+        statutCompte: true,
+        dateCreation: true,
+      },
+    });
+  }
+
+  /**
+   * Active ou désactive un compte, avec révocation de ses sessions. L'administrateur ne peut pas
+   * désactiver son propre compte (il se verrouillerait dehors). Tracé dans le journal d'audit.
+   */
+  async changerStatut(
+    id: string,
+    statutCompte: 'ACTIF' | 'DESACTIVE',
+    acteur: UtilisateurConnecte,
+    adresseIP: string,
+  ) {
+    if (id === acteur.id && statutCompte === 'DESACTIVE') {
+      throw new ErreurMetier(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'TRANSITION_INTERDITE',
+        'Vous ne pouvez pas désactiver votre propre compte',
+      );
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const existant = await tx.utilisateur.findUnique({
+        where: { id },
+        select: { statutCompte: true },
+      });
+      if (!existant) {
+        throw new ErreurMetier(HttpStatus.NOT_FOUND, 'INTROUVABLE', 'Utilisateur introuvable');
+      }
+      if (existant.statutCompte === 'INACTIF') {
+        throw new ErreurMetier(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'TRANSITION_INTERDITE',
+          'Ce compte n’est pas encore activé par son titulaire',
+        );
+      }
+      const utilisateur = await tx.utilisateur.update({
+        where: { id },
+        data: { statutCompte },
+        select: { id: true, prenom: true, nom: true, email: true, role: true, statutCompte: true },
+      });
+      if (statutCompte === 'DESACTIVE') {
+        await tx.sessionUtilisateur.updateMany({
+          where: { utilisateurId: id, dateRevocation: null },
+          data: { dateRevocation: new Date() },
+        });
+      }
+      await tx.journalAudit.create({
+        data: {
+          action: statutCompte === 'ACTIF' ? 'UTILISATEUR_REACTIVE' : 'UTILISATEUR_DESACTIVE',
+          entite: 'Utilisateur',
+          entiteId: id,
+          acteurId: acteur.id,
+          adresseIP,
+        },
+      });
+      return utilisateur;
+    });
   }
 }
