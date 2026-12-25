@@ -20,6 +20,13 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32),
   // Nombre de reverse proxys devant l'API (Nginx en production : 1), pour lire la vraie IP du client.
   API_TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Coordonnées bancaires de l'agence, affichées à l'étudiant pour son virement (RIB : question ouverte
+  // avec l'agence, voir docs/ROADMAP.md). Vides : l'espace étudiant n'affiche pas de RIB.
+  AGENCE_TITULAIRE: z.string().optional(),
+  AGENCE_BANQUE: z.string().optional(),
+  AGENCE_RIB: z.string().optional(),
+  AGENCE_IBAN: z.string().optional(),
+  AGENCE_BIC: z.string().optional(),
 });
 
 export type Config = z.infer<typeof schema>;

@@ -78,3 +78,16 @@ export const emailDecisionDocument = (
     texte: `Bonjour ${prenom},\n\n${corps}\n\nVos documents : ${lien}` + SIGNATURE,
   };
 };
+
+/** Mise à jour du dossier (candidature, visa, logement, accueil) : le détail est dans l'espace étudiant. */
+export const emailMiseAJourDossier = (
+  destinataire: string,
+  prenom: string,
+  referenceDossier: string,
+  message: string,
+  lien: string,
+): JobEmail => ({
+  destinataire,
+  sujet: `Campus Info — mise à jour de votre dossier ${referenceDossier}`,
+  texte: `Bonjour ${prenom},\n\n${message}\n\nVoir votre dossier : ${lien}` + SIGNATURE,
+});

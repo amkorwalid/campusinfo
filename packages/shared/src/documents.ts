@@ -1,6 +1,6 @@
 // Règles des documents partagées par l'api et le web : formats acceptés, taille, durée des liens
 // et machine à états d'un document (diagramme d'états « statut d'un document », docs/uml).
-import { StatutDocument } from './enums.ts';
+import { StatutDocument, TypeDocument } from './enums.ts';
 
 /** Taille maximale d'un fichier envoyé : 10 Mo. */
 export const TAILLE_MAX_DOCUMENT_OCTETS = 10 * 1024 * 1024;
@@ -34,4 +34,13 @@ export const STATUTS_ENVOI_POSSIBLE: readonly StatutDocument[] = [
   StatutDocument.EN_ATTENTE,
   StatutDocument.REJETE,
   StatutDocument.EXPIRE,
+];
+
+/**
+ * Types qui n'ont pas une seule ligne par dossier : chaque envoi ouvre sa propre série de versions
+ * (plusieurs lettres d'admission, pièces diverses). Les autres types ont une série par dossier.
+ */
+export const TYPES_DOCUMENT_MULTIPLES: readonly TypeDocument[] = [
+  TypeDocument.AUTRE,
+  TypeDocument.LETTRE_ADMISSION,
 ];
